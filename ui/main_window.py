@@ -57,7 +57,7 @@ class _TitleBar(QFrame):
         icon = QLabel()
         icon.setPixmap(make_icon().pixmap(18, 18))
         icon.setAttribute(Qt.WA_TransparentForMouseEvents, True)
-        title = QLabel("BiliAI Agent · 路飞")
+        title = QLabel("BiliAI Agent · 零")
         title.setObjectName("TitleBarTitle")
         title.setAttribute(Qt.WA_TransparentForMouseEvents, True)
         layout.addWidget(icon)
@@ -149,7 +149,7 @@ class MainWindow(QWidget):
         self._stream_timer.setInterval(33)
         self._stream_timer.timeout.connect(self._paint_stream)
 
-        self.setWindowTitle("BiliAI Agent · 路飞")
+        self.setWindowTitle("BiliAI Agent · 零")
         self.setWindowIcon(make_icon())
         self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
         self.resize(1240, 820)
@@ -201,7 +201,7 @@ class MainWindow(QWidget):
         layout.setSpacing(6)
 
         logo = QLabel()
-        logo.setPixmap(render_pet(38))
+        logo.setPixmap(make_icon().pixmap(40, 40))
         logo.setAlignment(Qt.AlignCenter)
         logo.setToolTip("BiliAI Agent")
         layout.addWidget(logo)
@@ -217,13 +217,18 @@ class MainWindow(QWidget):
             button = QToolButton()
             button.setObjectName("RailButton")
             button.setText(label)
-            button.setIcon(nav_icon(icon_name))
+            button.setIcon(nav_icon(icon_name, "#6f6f69"))
             button.setIconSize(QSize(20, 20))
             button.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
             button.setCheckable(True)
             button.setCursor(Qt.PointingHandCursor)
             button.setToolTip(
                 {"对话": "对话工作台", "笔记": "笔记库", "记忆": "长期记忆"}[label]
+            )
+            button.toggled.connect(
+                lambda checked, b=button, n=icon_name: b.setIcon(
+                    nav_icon(n, "#ffffff" if checked else "#6f6f69")
+                )
             )
             button.clicked.connect(
                 lambda _checked=False, page=index: self._switch_page(page)
@@ -240,7 +245,7 @@ class MainWindow(QWidget):
             button = QToolButton()
             button.setObjectName("RailAction")
             button.setText(label)
-            button.setIcon(nav_icon(icon_name))
+            button.setIcon(nav_icon(icon_name, "#6f6f69"))
             button.setIconSize(QSize(18, 18))
             button.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
             button.setCursor(Qt.PointingHandCursor)
@@ -270,7 +275,7 @@ class MainWindow(QWidget):
         header.setSpacing(1)
         title = QLabel("BiliAI Agent")
         title.setObjectName("AppTitle")
-        subtitle = QLabel("B站学习 · 桌面助理")
+        subtitle = QLabel("零 · B站学习实体 / 在线")
         subtitle.setObjectName("AppSubtitle")
         header.addWidget(title)
         header.addWidget(subtitle)
@@ -445,9 +450,15 @@ class MainWindow(QWidget):
         layout.setContentsMargins(38, 30, 38, 30)
         layout.setSpacing(8)
 
+        stage = QFrame()
+        stage.setObjectName("EntityStage")
+        stage.setFixedSize(200, 200)
+        stage_layout = QVBoxLayout(stage)
+        stage_layout.setContentsMargins(0, 0, 0, 0)
         pet = QLabel()
-        pet.setPixmap(render_pet(112))
+        pet.setPixmap(render_pet(170))
         pet.setAlignment(Qt.AlignCenter)
+        stage_layout.addWidget(pet, 0, Qt.AlignCenter)
         title = QLabel("开始今天的学习")
         title.setObjectName("EmptyTitle")
         title.setAlignment(Qt.AlignCenter)
@@ -485,7 +496,7 @@ class MainWindow(QWidget):
         button_row.addWidget(capture)
         button_row.addStretch(1)
 
-        layout.addWidget(pet)
+        layout.addWidget(stage, 0, Qt.AlignHCenter)
         layout.addWidget(title)
         layout.addWidget(text)
         layout.addSpacing(6)
@@ -542,8 +553,8 @@ class MainWindow(QWidget):
             widget = QLabel()
             widget.setTextFormat(Qt.RichText)
             widget.setText(
-                f'<div style="font-size:12px;color:#1f2329;">{elide(session["question"], 26)}</div>'
-                f'<div style="font-size:10px;color:#6b7280;margin-top:3px;">'
+                f'<div style="font-size:12px;color:#111111;">{elide(session["question"], 26)}</div>'
+                f'<div style="font-size:10px;color:#8a8a84;margin-top:3px;">'
                 f'{format_time(session["created_at"])} · {max(0, session["msg_count"])} 条</div>'
             )
             widget.setAttribute(Qt.WA_TransparentForMouseEvents, True)
@@ -787,7 +798,7 @@ class MainWindow(QWidget):
                 body = self._live_bubble["body"]
                 try:
                     body.setTextFormat(Qt.RichText)
-                    body.setText(f'<span style="color:#b91c1c;">⚠️ {_escape(message)}</span>')
+                    body.setText(f'<span style="color:#111111;">错误：{_escape(message)}</span>')
                 except RuntimeError:
                     pass
                 self._live_bubble = None
@@ -908,7 +919,7 @@ class MainWindow(QWidget):
             card_layout.setContentsMargins(10, 6, 10, 6)
             title = QLabel(("✓ " if ok else "✗ ") + _escape(step.get("name") or ""))
             title.setObjectName("ToolTitle")
-            title.setStyleSheet("color:#15803d;" if ok else "color:#b91c1c;")
+            title.setStyleSheet("color:#111111;" if ok else "color:#8a8a84;")
             detail = QLabel(summary)
             detail.setObjectName("ToolDetail")
             detail.setTextFormat(Qt.PlainText)
@@ -920,7 +931,7 @@ class MainWindow(QWidget):
         elif kind == "assistant":
             text = _escape(str(step.get("text") or "")).replace("\n", "<br>")
             if text:
-                label = QLabel(f'<span style="color:#6b7280;">Agent：</span>{text}')
+                label = QLabel(f'<span style="color:#8a8a84;">Agent：</span>{text}')
                 label.setObjectName("ToolDetail")
                 label.setWordWrap(True)
                 layout.addWidget(label)

@@ -6,7 +6,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 
 
-def nav_icon(name: str, color: str = "#94a3b8", size: int = 40) -> QIcon:
+def nav_icon(name: str, color: str = "#6f6f69", size: int = 40) -> QIcon:
     pixmap = QPixmap(size, size)
     pixmap.fill(Qt.transparent)
     painter = QPainter(pixmap)

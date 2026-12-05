@@ -78,9 +78,9 @@ Study-AI/
 | `notes_pane.py` | 笔记列表 + 编辑器 + 自动保存/导出 | 笔记页 | ★★ |
 | `memory_pane.py` | 记忆卡片、启停/编辑/删除/整理 | 记忆页 | ★★ |
 | `answer_render.py` | Markdown → HTML、pygments 代码、matplotlib 公式、缓存 | 答案渲染 | ★★ |
-| `theme.py` | 浅色 QSS 全局样式 | 主题 | ★★ |
+| `theme.py` | 黑白 QSS 全局样式 | 主题 | ★★ |
 | `pet_window.py` | 透明桌宠、拖动、右键菜单、全屏隐藏 | 桌宠 | ★ |
-| `pet_art.py` | 程序化绘制路飞、应用图标 | 美术 | ★ |
+| `pet_art.py` | 程序化绘制白瓷实体“零”、应用图标 | 美术 | ★ |
 | `capture_overlay.py` | 全屏框选遮罩 | 截图 | ★★ |
 | `question_dialog.py` | 截图后输入问题的弹窗 | 截图 | ★ |
 | `settings_dialog.py` | API Key/模型/tokens/桌宠/思考开关 | 设置 | ★ |
@@ -118,7 +118,7 @@ Study-AI/
 
 | 路径 | 内容 | 作用 | 是否上传 |
 | --- | --- | --- | --- |
-| `assets/` | `app.png`、`app.ico`、`luffy*.ico`、5 张 screenshot | 图标/截图 | 是 |
+| `assets/` | `app.png`、`app.ico`、`zero.ico`、5 张 screenshot | 图标/截图 | 是 |
 | `plugins/study_notes/` | `plugin.json`、`tool.py` | 示例插件 | 是 |
 | `backup/` | source.zip、git bundle、README | 本机源码备份 | 否（gitignore） |
 | `data/` | DB、截图、日志、公式缓存 | 运行数据 | 否（私有） |

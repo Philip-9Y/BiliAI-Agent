@@ -12,7 +12,7 @@
 > 本地目录/可执行文件仍保留 `Study-AI`，避免旧快捷方式、`data/`、安装路径失效。  
 > 非 B 站官方项目，仅个人学习工具。
 
-一个长在桌面上的学习 Agent：**直接对话让它做事**，或双击路飞桌宠截图问视频内容。工具调用以卡片形式出现在对话里，笔记单独管理、随时可改。
+一个长在桌面上的学习 Agent：**直接对话让它做事**，或双击白瓷实体“零”截图问视频内容。工具调用以卡片形式出现在对话里，笔记单独管理、随时可改。
 
 **English:** BiliAI-Agent is a Windows desktop AI learning agent for Bilibili: screenshot Q&A, long-term memory, notes, Word automation, browser context bridge, local Ollama + cloud DeepSeek routing. It is an unofficial personal project, not affiliated with Bilibili.
 
@@ -21,7 +21,7 @@
 
 ## 界面导航
 
-- 深色命令栏 + 线性图标导航：**对话 / 笔记 / 记忆 / 插件 / 设置**
+- 黑白命令栏 + 线性图标导航：**对话 / 笔记 / 记忆 / 插件 / 设置**
 - 二级侧栏：新对话、搜索、最近对话；`Ctrl+B` 可收起，给问答更多空间
 - 首页卡片：解释画面、整理笔记、查视频
 - 页面即时切换，不做整页透明动画；流式输出 33ms 合并重绘
@@ -40,7 +40,7 @@
 - **公式更清晰**：300 DPI 渲染，正文 14px，代码/表格/引用块统一排版
 - **笔记按你的模板记**：设置里可改「笔记模板」，新建笔记和 Agent 记笔记都会遵循
 - **笔记页 / 记忆页左上角都有「← 对话」返回按钮**，按 `Esc` 也能回到对话
-- 界面为浅色主题，无边框标题栏可拖动、最大化、关闭（关闭 = 最小化到托盘）
+- 界面为黑白主题，无边框标题栏可拖动、最大化、关闭（关闭 = 最小化到托盘）
 
 ![对话与工具卡片](assets/screenshot_chat.png)
 
@@ -235,7 +235,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-也可以双击 `start.bat`，或桌面快捷方式「B站学习助手·路飞 v3」。
+也可以双击 `start.bat`，或桌面快捷方式「BiliAI Agent」。
 
 首次使用在「设置」里填 DeepSeek API Key（https://platform.deepseek.com/api_keys 创建），也可用环境变量 `DEEPSEEK_API_KEY`。
 
@@ -255,11 +255,11 @@ python app.py
 
 ## 桌宠
 
-路飞风格（草帽 / 红背心 / 眼下疤痕），可拖动、右键菜单、全屏视频时自动隐藏；思考/完成/出错有表情。
+原创白瓷机器人“零”：黑色一体面罩、白瓷外壳、极简机械关节；可拖动、右键菜单、全屏视频时自动隐藏；思考/完成/出错有面罩状态。
 
 ![桌宠](assets/screenshot_pet.png)
 
-> 桌宠是按路飞特征程序绘制的致敬形象，不使用官方素材。想换成自己的图片可以告诉我（请自备有使用权的图片）。
+> 桌宠是按“白瓷生命体”方向原创绘制的形象，不使用任何官方或第三方角色素材。
 
 ## 数据位置
 

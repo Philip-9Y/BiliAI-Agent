@@ -88,13 +88,13 @@ Study-AI/
 | 文件 | 作用 |
 | --- | --- |
 | `__init__.py` | 空包标记 |
-| `main_window.py` | **主窗口**：无边框浅色标题栏、会话列表、对话流、输入框、页面切换 |
+| `main_window.py` | **主窗口**：无边框黑白标题栏、会话列表、对话流、输入框、页面切换 |
 | `notes_pane.py` | 笔记页：列表 + 编辑器 + Markdown/公式预览 + 自动保存 + 导出 |
 | `memory_pane.py` | 记忆页：卡片、启停、编辑、删除、整理入口 |
 | `answer_render.py` | Markdown/代码高亮/LaTeX 公式 → 富文本 HTML |
-| `theme.py` | 浅色 QSS 全局样式 |
+| `theme.py` | 黑白 QSS 全局样式 |
 | `pet_window.py` | 桌宠窗口：透明、拖动、右键菜单、全屏隐藏 |
-| `pet_art.py` | 程序化绘制路飞、生成应用图标 |
+| `pet_art.py` | 程序化绘制白瓷实体“零”、生成应用图标 |
 | `capture_overlay.py` | 全屏框选遮罩 |
 | `question_dialog.py` | 截图后输入问题的弹窗 |
 | `settings_dialog.py` | API Key、模型、tokens、桌宠、深度思考等设置 |
@@ -158,9 +158,10 @@ plugins/study_notes/
 | --- | --- |
 | `app.png` | 应用图标源图 |
 | `app.ico` | 通用 Windows 图标 |
-| `luffy.ico` | 旧版图标 |
-| `luffy_v2.ico` | 浅色图标 v2 |
-| `luffy_v3.ico` | **当前使用**的浅色图标（桌面快捷方式） |
+| `zero.ico` | **当前使用**：白瓷实体“零”的黑白图标 |
+| `luffy.ico` | 旧版图标（保留兼容） |
+| `luffy_v2.ico` | 旧版图标（保留兼容） |
+| `luffy_v3.ico` | 旧版图标（保留兼容） |
 | `screenshot_main.png` | 欢迎页截图 |
 | `screenshot_chat.png` | 对话 + 工具卡片截图 |
 | `screenshot_notes.png` | 笔记页截图 |

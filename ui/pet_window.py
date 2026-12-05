@@ -139,7 +139,7 @@ class PetWindow(QWidget):
             for index in range(3):
                 alpha = 110 + int(120 * (0.5 + 0.5 * math.sin(self._phase * 2 + index)))
                 painter.setPen(Qt.NoPen)
-                painter.setBrush(QColor(190, 210, 255, alpha))
+                painter.setBrush(QColor(235, 235, 230, alpha))
                 painter.drawEllipse(QPoint(76 + index * 16, 62 + offset), 4, 4)
         painter.end()
 

@@ -310,7 +310,7 @@ for step in range(8):
 
 ### 导航与页面过渡
 
-`MainWindow._build_nav_rail()` 创建深色命令栏；`_switch_page()` 负责即时切换和 active 同步。
+`MainWindow._build_nav_rail()` 创建黑白命令栏；`_switch_page()` 负责即时切换和 active 同步。
 `toggle_sidebar()` 用 180ms `maximumWidth` 动画收起/展开会话侧栏，`Ctrl+B` 可触发。
 
 `_build_welcome()` 是首页卡片；`_apply_suggestion()` 把快捷提示填入输入框。

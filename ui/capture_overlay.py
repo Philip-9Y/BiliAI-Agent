@@ -65,13 +65,13 @@ class CaptureOverlay(QWidget):
                 self._rect.height() * self._sy,
             )
             painter.drawPixmap(QRectF(self._rect), self._pixmap, source)
-            painter.setPen(QPen(QColor("#4c8dff"), 2))
+            painter.setPen(QPen(QColor("#111111"), 2))
             painter.setBrush(Qt.NoBrush)
             painter.drawRect(self._rect.adjusted(0, 0, -1, -1))
 
             font = QFont("Microsoft YaHei UI", 10)
             painter.setFont(font)
-            painter.setPen(QColor("#dfe8ff"))
+            painter.setPen(QColor("#e8e8e1"))
             label = f"{int(self._rect.width() * self._sx)} × {int(self._rect.height() * self._sy)}"
             painter.drawText(self._rect.topLeft() + QPoint(6, -8), label)
 
@@ -85,7 +85,7 @@ class CaptureOverlay(QWidget):
         painter.setPen(Qt.NoPen)
         painter.setBrush(QColor(18, 20, 26, 215))
         painter.drawRoundedRect(box, 10, 10)
-        painter.setPen(QColor("#e8eaf0"))
+        painter.setPen(QColor("#d8d8d1"))
         painter.drawText(box, Qt.AlignCenter, text)
 
     # ------------------------------------------------------------------

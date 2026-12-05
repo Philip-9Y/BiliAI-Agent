@@ -1,6 +1,6 @@
-# B站学习助手 · 架构说明
+# BiliAI Agent · 架构说明
 
-> 版本：2026-10-17 浅色版（对话式 Agent）
+> 版本：2026-10-17 黑白版（对话式 Agent）
 > 适用读者：项目作者本人、想维护/扩展这个项目的开发者。
 
 ---
@@ -85,9 +85,9 @@ Study-AI/
 │   ├── notes_pane.py          # 笔记页：列表 + 编辑器
 │   ├── memory_pane.py         # 记忆页
 │   ├── answer_render.py       # Markdown/公式/代码 → 富文本 HTML
-│   ├── theme.py               # 浅色 QSS 主题
+│   ├── theme.py               # 黑白 QSS 主题
 │   ├── pet_window.py          # 桌宠窗口、拖动、全屏隐藏
-│   ├── pet_art.py             # 程序化绘制路飞、应用图标
+│   ├── pet_art.py             # 程序化绘制白瓷实体“零”、应用图标
 │   ├── capture_overlay.py     # 框选遮罩
 │   ├── question_dialog.py     # 截图后提问弹窗
 │   ├── settings_dialog.py     # 设置
@@ -280,7 +280,7 @@ app.py
 
 - 单实例：`QLocalServer` 名 `bili-ask-single-v4`；重复启动只唤醒已有窗口；
 - 高 DPI：`PassThrough`；
-- 浅色主题、应用图标 `assets/luffy_v3.ico`；
+- 黑白主题、应用图标 `assets/zero.ico`；
 - 创建顺序：
   `Config → Store → ContextWatcher → ToolRegistry → PluginManager → MemoryManager → ConversationAgent → MainWindow → Controller → PetWindow → Tray → HotkeyManager`；
 - 主窗口居中，避免恢复到一个已离开屏幕的位置；
@@ -384,11 +384,11 @@ ToolSpec(
 
 ### 6.10 ui/ 层
 
-- `main_window.py`：无边框浅色标题栏、侧边会话列表、对话流、工具卡片、输入框、笔记/记忆页切换；
+- `main_window.py`：无边框黑白标题栏、侧边会话列表、对话流、工具卡片、输入框、笔记/记忆页切换；
 - `notes_pane.py`：列表 + 编辑器 + 自动保存（1.2s 防抖）；
 - `memory_pane.py`：记忆卡片、启停、编辑、删除；
 - `answer_render.py`：先把代码/公式/数学环境抽出来，Markdown 转 HTML，再用 pygments 高亮、matplotlib 渲染公式 PNG（data URI），最后内联样式；
-- `theme.py`：浅色 QSS；`pet_window.py` / `pet_art.py`：桌宠与图标；
+- `theme.py`：黑白 QSS；`pet_window.py` / `pet_art.py`：桌宠与图标；
 - `capture_overlay.py` / `question_dialog.py`：框选和提问。
 
 
@@ -430,7 +430,7 @@ ToolSpec(
 | 关键词记忆检索 | 无额外模型/依赖，快 | 语义召回弱于向量检索 |
 | 本地 SQLite + 文件 | 隐私、离线、简单 | 多端同步要自己做 |
 | 插件进程内执行 | 开发简单，Python 生态直接复用 | 无沙箱，安全靠信任 |
-| 浅色无边框标题栏 | 视觉统一，摆脱 Windows 深色标题栏 | 需要自己做拖动/最大化/尺寸调整 |
+| 黑白无边框标题栏 | 视觉统一，摆脱 Windows 深色标题栏 | 需要自己做拖动/最大化/尺寸调整 |
 
 ---
 

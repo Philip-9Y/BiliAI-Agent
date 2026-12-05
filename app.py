@@ -157,7 +157,7 @@ def main() -> int:
         pet.move(default_pet_position(pet))
 
     tray = QSystemTrayIcon(icon, app)
-    tray.setToolTip("BiliAI Agent · 路飞")
+    tray.setToolTip("BiliAI Agent · 零")
     menu = QMenu()
     act_show = menu.addAction("打开主界面")
     act_capture = menu.addAction("截图提问")

@@ -1,7 +1,6 @@
-"""桌宠形象：路飞风格的小海贼（草帽 + 红背心 + 眼下疤痕）。
+"""桌宠形象：原创白瓷机器人“零”。
 
-说明：这是程序绘制的致敬形象，不使用官方素材；个人使用为主，
-对外分发请自行确认版权。
+不使用任何官方或第三方角色素材；黑面罩 + 白瓷外壳，程序化绘制。
 """
 
 from __future__ import annotations
@@ -18,197 +17,142 @@ from PySide6.QtGui import (
     QPixmap,
 )
 
-SKIN = QColor("#f0c29a")
-SKIN_SHADOW = QColor("#d9a273")
-HAIR = QColor("#1d1d24")
-HAT = QColor("#e9b949")
-HAT_SHADOW = QColor("#c99a32")
-HAT_BAND = QColor("#b83b2e")
-VEST = QColor("#c0392b")
-VEST_SHADOW = QColor("#96271f")
-SHORTS = QColor("#2b4f9e")
-OUTLINE = QColor("#2a1d0f")
-
-
-def _rounded(painter: QPainter, rect: QRectF, radius: float, color: QColor) -> None:
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(color)
-    painter.drawRoundedRect(rect, radius, radius)
+PORCELAIN = QColor("#fbfbf8")
+PORCELAIN_SHADOW = QColor("#deded7")
+SEAM = QColor("#aaaaa3")
+METAL = QColor("#b9b9b2")
+METAL_DARK = QColor("#8e8e88")
+VISOR = QColor("#111111")
+INK = QColor("#1a1a18")
 
 
 def _draw_head(painter: QPainter, mood: str, blink: bool) -> None:
-    # 后脑头发
-    _rounded(painter, QRectF(34, 50, 20, 34), 9, HAIR)
-    _rounded(painter, QRectF(106, 50, 20, 34), 9, HAIR)
-
-    # 耳朵
-    _rounded(painter, QRectF(30, 70, 12, 18), 6, SKIN)
-    _rounded(painter, QRectF(118, 70, 12, 18), 6, SKIN)
-    painter.setPen(QPen(SKIN_SHADOW, 1))
-    painter.setBrush(Qt.NoBrush)
-    painter.drawArc(QRectF(31, 74, 8, 10), 90 * 16, 180 * 16)
-    painter.drawArc(QRectF(121, 74, 8, 10), 90 * 16, 180 * 16)
-
-    # 脸
-    _rounded(painter, QRectF(38, 44, 84, 66), 30, SKIN)
-
-    # 刘海
-    hair_path = QPainterPath()
-    hair_path.moveTo(38, 62)
-    hair_path.cubicTo(40, 42, 60, 36, 80, 36)
-    hair_path.cubicTo(100, 36, 118, 44, 122, 62)
-    hair_path.lineTo(112, 58)
-    hair_path.lineTo(104, 64)
-    hair_path.lineTo(96, 56)
-    hair_path.lineTo(86, 64)
-    hair_path.lineTo(76, 56)
-    hair_path.lineTo(66, 64)
-    hair_path.lineTo(56, 56)
-    hair_path.lineTo(46, 64)
-    hair_path.closeSubpath()
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(HAIR)
-    painter.drawPath(hair_path)
-
-    # 眉毛
-    painter.setPen(QPen(HAIR, 2.4, Qt.SolidLine, Qt.RoundCap))
-    painter.drawLine(QPointF(55, 75), QPointF(68, 73))
-    painter.drawLine(QPointF(92, 73), QPointF(105, 75))
-
-    eye_y = 84
-    if mood == "done":
-        # 开心眯眼
-        painter.setPen(QPen(OUTLINE, 3, Qt.SolidLine, Qt.RoundCap))
-        painter.drawArc(QRectF(55, eye_y - 4, 16, 12), 200 * 16, 140 * 16)
-        painter.drawArc(QRectF(89, eye_y - 4, 16, 12), 200 * 16, 140 * 16)
-    elif mood == "error":
-        painter.setPen(QPen(OUTLINE, 3, Qt.SolidLine, Qt.RoundCap))
-        painter.drawLine(QPointF(58, eye_y - 5), QPointF(68, eye_y + 5))
-        painter.drawLine(QPointF(68, eye_y - 5), QPointF(58, eye_y + 5))
-        painter.drawLine(QPointF(92, eye_y - 5), QPointF(102, eye_y + 5))
-        painter.drawLine(QPointF(102, eye_y - 5), QPointF(92, eye_y + 5))
-    elif blink:
-        painter.setPen(QPen(OUTLINE, 3, Qt.SolidLine, Qt.RoundCap))
-        painter.drawLine(QPointF(57, eye_y), QPointF(69, eye_y))
-        painter.drawLine(QPointF(91, eye_y), QPointF(103, eye_y))
-    else:
-        look_y = -2.0 if mood == "thinking" else 0.5
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(OUTLINE)
-        painter.drawEllipse(QRectF(57, eye_y - 5 + look_y, 11, 12))
-        painter.drawEllipse(QRectF(92, eye_y - 5 + look_y, 11, 12))
-        painter.setBrush(QColor("#ffffff"))
-        painter.drawEllipse(QRectF(60, eye_y - 3 + look_y, 3.5, 3.5))
-        painter.drawEllipse(QRectF(95, eye_y - 3 + look_y, 3.5, 3.5))
-
-    # 眼下疤痕（路飞左眼，画面右侧）
-    painter.setPen(QPen(QColor("#a5533f"), 1.8, Qt.SolidLine, Qt.RoundCap))
-    painter.drawLine(QPointF(100, 91), QPointF(107, 94))
-    painter.drawLine(QPointF(100, 95), QPointF(107, 98))
-
-    # 鼻子
-    painter.setPen(QPen(SKIN_SHADOW, 1.6, Qt.SolidLine, Qt.RoundCap))
-    painter.drawArc(QRectF(76, 88, 8, 6), 200 * 16, 140 * 16)
-
-    # 嘴 / 表情
-    if mood == "thinking":
-        painter.setPen(QPen(OUTLINE, 2.4))
+    # 耳侧舱体
+    for cx in (45.0, 115.0):
+        painter.setPen(QPen(SEAM, 1.4))
+        painter.setBrush(QColor("#efefea"))
+        painter.drawEllipse(QPointF(cx, 62.0), 8.0, 9.0)
+        painter.setPen(QPen(METAL, 1.2))
         painter.setBrush(Qt.NoBrush)
-        painter.drawEllipse(QRectF(76, 98, 8, 7))
-    elif mood == "error":
-        painter.setPen(QPen(OUTLINE, 2.4, Qt.SolidLine, Qt.RoundCap))
-        painter.drawArc(QRectF(72, 103, 16, 9), 20 * 16, 140 * 16)
-    elif mood == "done":
-        painter.setPen(QPen(OUTLINE, 2.2))
-        painter.setBrush(QColor("#7a2a24"))
-        painter.drawRoundedRect(QRectF(68, 98, 24, 13), 6, 6)
-        painter.setPen(QPen(QColor("#ffffff"), 2))
-        painter.drawLine(QPointF(68, 102), QPointF(92, 102))
-    else:
-        painter.setPen(QPen(OUTLINE, 2.6, Qt.SolidLine, Qt.RoundCap))
-        painter.setBrush(Qt.NoBrush)
-        painter.drawArc(QRectF(68, 96, 24, 14), 200 * 16, 140 * 16)
+        painter.drawEllipse(QPointF(cx, 62.0), 4.2, 5.0)
 
-    # 草帽
-    hat_brim = QPainterPath()
-    hat_brim.addEllipse(QRectF(16, 36, 128, 20))
-    painter.setPen(QPen(QColor("#8a6420"), 1.8))
-    painter.setBrush(HAT)
-    painter.drawPath(hat_brim)
-
-    crown = QPainterPath()
-    crown.moveTo(50, 40)
-    crown.cubicTo(52, 14, 108, 14, 110, 40)
-    crown.closeSubpath()
-    gradient = QLinearGradient(50, 16, 110, 40)
-    gradient.setColorAt(0.0, QColor("#f2c75c"))
-    gradient.setColorAt(1.0, HAT)
-    painter.setPen(QPen(QColor("#8a6420"), 1.8))
+    # 头部外壳：上圆下收的白瓷
+    head = QPainterPath()
+    head.moveTo(48.0, 48.0)
+    head.cubicTo(48.0, 22.0, 112.0, 22.0, 112.0, 48.0)
+    head.lineTo(108.0, 78.0)
+    head.cubicTo(104.0, 96.0, 56.0, 96.0, 52.0, 78.0)
+    head.closeSubpath()
+    gradient = QLinearGradient(52.0, 28.0, 112.0, 92.0)
+    gradient.setColorAt(0.0, QColor("#ffffff"))
+    gradient.setColorAt(0.72, PORCELAIN)
+    gradient.setColorAt(1.0, PORCELAIN_SHADOW)
+    painter.setPen(QPen(SEAM, 1.8))
     painter.setBrush(gradient)
-    painter.drawPath(crown)
+    painter.drawPath(head)
 
-    # 帽带
-    band = QPainterPath()
-    band.moveTo(52, 34)
-    band.cubicTo(64, 30, 96, 30, 108, 34)
-    band.lineTo(108, 41)
-    band.cubicTo(96, 37, 64, 37, 52, 41)
-    band.closeSubpath()
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(HAT_BAND)
-    painter.drawPath(band)
+    # 头顶细缝
+    painter.setPen(QPen(SEAM, 1.1))
+    painter.drawLine(QPointF(69.0, 29.0), QPointF(91.0, 29.0))
+
+    # 黑色一体面罩
+    visor = QPainterPath()
+    visor.addRoundedRect(QRectF(45.0, 48.0, 70.0, 21.0), 7.0, 7.0)
+    painter.setPen(QPen(QColor("#2a2a27"), 1.0))
+    painter.setBrush(VISOR)
+    painter.drawPath(visor)
+
+    # 面罩高光 + 状态显示
+    painter.setPen(QPen(QColor("#8a8a84"), 1.0))
+    painter.drawLine(QPointF(53.0, 54.0), QPointF(79.0, 54.0))
+    if mood == "thinking":
+        painter.setPen(QPen(QColor("#f2f2ed"), 1.5, Qt.SolidLine, Qt.RoundCap))
+        for index in range(3):
+            alpha = 105 + int(85 * (0.5 + 0.5 * math.sin(index * 1.7)))
+            painter.setPen(QPen(QColor(245, 245, 240, alpha), 1.6, Qt.SolidLine, Qt.RoundCap))
+            painter.drawPoint(QPointF(73.0 + index * 6.0, 59.0))
+    elif mood == "done":
+        painter.setPen(QPen(QColor("#f7f7f2"), 1.8, Qt.SolidLine, Qt.RoundCap))
+        painter.drawLine(QPointF(75.0, 59.0), QPointF(79.0, 63.0))
+        painter.drawLine(QPointF(79.0, 63.0), QPointF(87.0, 55.0))
+    elif mood == "error":
+        painter.setPen(QPen(QColor("#f7f7f2"), 1.8, Qt.SolidLine, Qt.RoundCap))
+        painter.drawLine(QPointF(80.0, 55.0), QPointF(80.0, 60.0))
+        painter.drawPoint(QPointF(80.0, 64.0))
+    elif blink:
+        painter.setPen(QPen(QColor("#f7f7f2"), 1.4, Qt.SolidLine, Qt.RoundCap))
+        painter.drawLine(QPointF(69.0, 59.0), QPointF(77.0, 59.0))
+        painter.drawLine(QPointF(88.0, 59.0), QPointF(96.0, 59.0))
+    else:
+        painter.setPen(QPen(QColor("#f7f7f2"), 1.5, Qt.SolidLine, Qt.RoundCap))
+        painter.drawLine(QPointF(64.0, 59.0), QPointF(76.0, 59.0))
+        painter.drawLine(QPointF(89.0, 59.0), QPointF(101.0, 59.0))
+
+    # 下半脸：白瓷面具与极淡的鼻/嘴线
+    jaw = QPainterPath()
+    jaw.moveTo(54.0, 68.0)
+    jaw.cubicTo(57.0, 85.0, 68.0, 94.0, 80.0, 94.0)
+    jaw.cubicTo(92.0, 94.0, 103.0, 85.0, 106.0, 68.0)
+    painter.setPen(QPen(SEAM, 1.2))
+    painter.setBrush(QColor("#f7f7f3"))
+    painter.drawPath(jaw)
+
+    painter.setPen(QPen(INK, 1.2, Qt.SolidLine, Qt.RoundCap))
+    painter.drawLine(QPointF(80.0, 73.0), QPointF(80.0, 78.0))
+    painter.drawArc(QRectF(71.0, 80.0, 18.0, 6.0), 200 * 16, 140 * 16)
 
 
 def _draw_body(painter: QPainter) -> None:
-    # 手臂
-    _rounded(painter, QRectF(20, 108, 18, 32), 9, SKIN)
-    _rounded(painter, QRectF(122, 108, 18, 32), 9, SKIN)
-    painter.setPen(QPen(SKIN_SHADOW, 1.2))
-    painter.setBrush(Qt.NoBrush)
-    painter.drawArc(QRectF(24, 132, 10, 8), 0, 180 * 16)
-    painter.drawArc(QRectF(126, 132, 10, 8), 0, 180 * 16)
+    # 颈部机械结构
+    painter.setPen(QPen(SEAM, 1.1))
+    painter.setBrush(QColor("#d8d8d2"))
+    painter.drawRoundedRect(QRectF(72.0, 91.0, 16.0, 20.0), 4.0, 4.0)
+    painter.setPen(QPen(METAL_DARK, 1.0))
+    painter.drawLine(QPointF(73.0, 99.0), QPointF(87.0, 99.0))
+    painter.drawLine(QPointF(73.0, 104.0), QPointF(87.0, 104.0))
 
-    # 红背心
-    vest = QPainterPath()
-    vest.moveTo(40, 106)
-    vest.cubicTo(52, 102, 62, 104, 66, 112)
-    vest.lineTo(80, 136)
-    vest.lineTo(94, 112)
-    vest.cubicTo(98, 104, 108, 102, 120, 106)
-    vest.lineTo(122, 142)
-    vest.cubicTo(100, 150, 60, 150, 38, 142)
-    vest.closeSubpath()
-    gradient = QLinearGradient(40, 106, 120, 146)
-    gradient.setColorAt(0.0, QColor("#d0453a"))
-    gradient.setColorAt(1.0, VEST_SHADOW)
-    painter.setPen(QPen(QColor("#6f1c15"), 1.6))
+    # 高领白外套
+    collar = QPainterPath()
+    collar.moveTo(48.0, 123.0)
+    collar.cubicTo(50.0, 108.0, 64.0, 104.0, 80.0, 104.0)
+    collar.cubicTo(96.0, 104.0, 110.0, 108.0, 112.0, 123.0)
+    collar.cubicTo(104.0, 131.0, 56.0, 131.0, 48.0, 123.0)
+    painter.setPen(QPen(SEAM, 1.3))
+    painter.setBrush(QColor("#f1f1ec"))
+    painter.drawPath(collar)
+
+    # 肩部 / 胸甲
+    body = QPainterPath()
+    body.moveTo(20.0, 160.0)
+    body.lineTo(28.0, 132.0)
+    body.cubicTo(38.0, 122.0, 58.0, 119.0, 70.0, 128.0)
+    body.lineTo(80.0, 140.0)
+    body.lineTo(90.0, 128.0)
+    body.cubicTo(102.0, 119.0, 122.0, 122.0, 132.0, 132.0)
+    body.lineTo(140.0, 160.0)
+    body.closeSubpath()
+    gradient = QLinearGradient(20.0, 122.0, 140.0, 160.0)
+    gradient.setColorAt(0.0, QColor("#ffffff"))
+    gradient.setColorAt(0.65, QColor("#f5f5f0"))
+    gradient.setColorAt(1.0, QColor("#e6e6df"))
+    painter.setPen(QPen(SEAM, 1.7))
     painter.setBrush(gradient)
-    painter.drawPath(vest)
+    painter.drawPath(body)
 
-    # 胸口
-    chest = QPainterPath()
-    chest.moveTo(66, 112)
-    chest.lineTo(80, 136)
-    chest.lineTo(94, 112)
-    chest.cubicTo(86, 108, 74, 108, 66, 112)
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(SKIN)
-    painter.drawPath(chest)
+    # 衣领开口与极简胸缝
+    painter.setPen(QPen(QColor("#d0d0c9"), 1.2))
+    painter.drawLine(QPointF(80.0, 132.0), QPointF(80.0, 160.0))
+    painter.drawLine(QPointF(63.0, 126.0), QPointF(72.0, 138.0))
+    painter.drawLine(QPointF(97.0, 126.0), QPointF(88.0, 138.0))
+    painter.setPen(QPen(QColor("#bfbfb8"), 1.0))
+    painter.setBrush(QColor("#111111"))
+    painter.drawEllipse(QPointF(80.0, 145.0), 2.1, 2.1)
 
-    # 胸口 X 疤
-    painter.setPen(QPen(QColor("#a5533f"), 1.6, Qt.SolidLine, Qt.RoundCap))
-    painter.drawLine(QPointF(76, 116), QPointF(84, 126))
-    painter.drawLine(QPointF(84, 116), QPointF(76, 126))
-
-    # 短裤
-    _rounded(painter, QRectF(44, 142, 72, 12), 5, SHORTS)
-    painter.setPen(QPen(QColor("#1d3a78"), 1.4))
-    painter.drawLine(QPointF(80, 143), QPointF(80, 153))
-
-    # 背后的草帽绳
-    painter.setPen(QPen(QColor("#c9a15a"), 1.6))
-    painter.drawArc(QRectF(34, 104, 16, 18), 90 * 16, 120 * 16)
-    painter.drawArc(QRectF(110, 104, 16, 18), 270 * 16, 120 * 16)
+    # 袖口金属扣
+    for x in (32.0, 128.0):
+        painter.setPen(QPen(METAL_DARK, 1.0))
+        painter.setBrush(QColor("#deded8"))
+        painter.drawEllipse(QPointF(x, 151.0), 2.8, 2.8)
 
 
 def render_pet(size: int = 160, mood: str = "idle", blink: bool = False, phase: float = 0.0) -> QPixmap:
@@ -220,33 +164,17 @@ def render_pet(size: int = 160, mood: str = "idle", blink: bool = False, phase: 
     scale = size / 160.0
     painter.scale(dpr * scale, dpr * scale)
 
-    bob = math.sin(phase) * 2.0
-    painter.translate(0, bob)
+    breathe = 1.0 + 0.008 * math.sin(phase)
+    painter.translate(80.0, 96.0)
+    painter.scale(breathe, breathe)
+    painter.translate(-80.0, -96.0)
 
     painter.setPen(Qt.NoPen)
-    painter.setBrush(QColor(0, 0, 0, 55))
-    painter.drawEllipse(QRectF(38, 148, 84, 10))
+    painter.setBrush(QColor(0, 0, 0, 32))
+    painter.drawEllipse(QRectF(38.0, 148.0, 84.0, 9.0))
 
     _draw_body(painter)
     _draw_head(painter, mood, blink)
-
-    # 思考点（放在帽子上方）
-    if mood == "thinking":
-        for index in range(3):
-            alpha = 110 + int(120 * (0.5 + 0.5 * math.sin(phase * 2 + index)))
-            painter.setBrush(QColor(190, 210, 255, alpha))
-            painter.drawEllipse(QRectF(56 + index * 16, 2, 7, 7))
-
-    if mood == "error":
-        # 汗滴
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(QColor(120, 190, 255, 220))
-        drop = QPainterPath()
-        drop.moveTo(126, 58)
-        drop.cubicTo(120, 68, 120, 76, 126, 76)
-        drop.cubicTo(132, 76, 132, 68, 126, 58)
-        painter.drawPath(drop)
-
     painter.end()
     pixmap.setDevicePixelRatio(dpr)
     return pixmap
@@ -262,19 +190,16 @@ def render_app_icon(size: int = 256) -> QPixmap:
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.Antialiasing, True)
 
-    gradient = QLinearGradient(0, 0, size, size)
-    gradient.setColorAt(0.0, QColor("#ffffff"))
-    gradient.setColorAt(1.0, QColor("#eaf1ff"))
-    painter.setBrush(gradient)
-    painter.setPen(QPen(QColor("#d5e2ff"), max(2.0, size * 0.012)))
-    painter.drawRoundedRect(QRectF(1, 1, size - 2, size - 2), size * 0.24, size * 0.24)
+    # 黑色圆角底，白色实体头部，黑白对撞
+    painter.setPen(QPen(QColor("#2a2a27"), max(2.0, size * 0.01)))
+    painter.setBrush(QColor("#111111"))
+    painter.drawRoundedRect(
+        QRectF(1.0, 1.0, size - 2.0, size - 2.0), size * 0.24, size * 0.24
+    )
 
-    # 把 160 坐标系的路飞画进图标
     scale = size / 160.0 * 1.18
-    painter.translate(size * 0.5 - 80 * scale, size * 0.52 - 84 * scale)
+    painter.translate(size * 0.5 - 80.0 * scale, size * 0.5 - 78.0 * scale)
     painter.scale(scale, scale)
-    painter.setBrush(Qt.NoBrush)
-    _draw_body(painter)
     _draw_head(painter, "idle", False)
     painter.end()
     return pixmap

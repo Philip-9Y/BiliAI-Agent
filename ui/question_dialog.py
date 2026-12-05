@@ -32,7 +32,7 @@ class QuestionDialog(QDialog):
         preview_label = QLabel()
         preview_label.setPixmap(thumb)
         preview_label.setAlignment(Qt.AlignCenter)
-        preview_label.setStyleSheet("background:#f3f5f9; border-radius:8px; padding:6px;")
+        preview_label.setStyleSheet("background:#f5f5f0; border-radius:8px; padding:6px;")
         layout.addWidget(preview_label)
 
         hint = QLabel("输入你的问题（留空则让它讲解画面），回车发送")

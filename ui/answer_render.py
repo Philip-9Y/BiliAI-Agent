@@ -20,12 +20,12 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 MATH_CACHE = DATA_DIR / "math_cache"
 MATH_CACHE.mkdir(parents=True, exist_ok=True)
 
-TEXT_COLOR = "#1f2329"
-MUTED = "#6b7280"
-CODE_BG = "#f6f8fa"
-CODE_FG = "#1f2937"
-INLINE_BG = "#eef1f5"
-LINK = "#2563eb"
+TEXT_COLOR = "#111111"
+MUTED = "#777770"
+CODE_BG = "#f3f3ee"
+CODE_FG = "#111111"
+INLINE_BG = "#efefe9"
+LINK = "#111111"
 
 _TAG_STYLE = (
     "font-family:'Microsoft YaHei UI','Segoe UI',sans-serif;"
@@ -128,7 +128,7 @@ def _repair_incomplete(text: str) -> tuple[str, bool]:
 def _render_incomplete_warning() -> str:
     return (
         '<div style="margin-top:8px;padding:6px 10px;border-radius:8px;'
-        'background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px;">'
+        'background:#f5f5f0;border:1px solid #dcdcd5;color:#111111;font-size:12px;">'
         "⚠️ 这条回答在长度限制处中断，已自动清理不完整格式；建议让它继续写或重新提问。"
         "</div>"
     )
@@ -267,7 +267,7 @@ def _render_code_block(code: str, language: str) -> str:
     except Exception:
         highlighted = _escape(code)
     return (
-        '<pre style="background:%s;border:1px solid #e3e7ef;border-radius:8px;'
+        '<pre style="background:%s;border:1px solid #e2e2dc;border-radius:8px;'
         "padding:10px;font-family:Consolas,'Cascadia Mono',monospace;font-size:12px;"
         'color:%s;white-space:pre-wrap;">%s</pre>' % (CODE_BG, CODE_FG, highlighted)
     )
@@ -275,7 +275,7 @@ def _render_code_block(code: str, language: str) -> str:
 
 def _render_inline_code(code: str) -> str:
     return (
-        '<code style="background:%s;color:#1f2937;padding:1px 4px;'
+        '<code style="background:%s;color:#111111;padding:1px 4px;'
         "border-radius:4px;font-family:Consolas,monospace;font-size:12px;"
         '">%s</code>' % (INLINE_BG, _escape(code))
     )
@@ -342,15 +342,15 @@ def render_answer(text: str) -> str:
 
     body = re.sub(r"<table>", '<table border="1" cellspacing="0" cellpadding="5" '
                   'style="border-collapse:collapse;font-size:12px;color:%s;">' % TEXT_COLOR, body)
-    body = re.sub(r"<th>", '<th style="background:#eef2f7;padding:5px;">', body)
+    body = re.sub(r"<th>", '<th style="background:#f2f2ed;padding:5px;">', body)
     body = re.sub(r"<td>", '<td style="padding:5px;">', body)
-    body = re.sub(r"<h1>", '<h1 style="font-size:18px;color:#111827;">', body)
-    body = re.sub(r"<h2>", '<h2 style="font-size:16px;color:#111827;">', body)
-    body = re.sub(r"<h3>", '<h3 style="font-size:14px;color:#111827;">', body)
-    body = re.sub(r"<blockquote>", '<blockquote style="border-left:3px solid #2563eb;'
-                  'background:#f7f9fc;padding:6px 10px;color:%s;">' % MUTED, body)
+    body = re.sub(r"<h1>", '<h1 style="font-size:18px;color:#111111;">', body)
+    body = re.sub(r"<h2>", '<h2 style="font-size:16px;color:#111111;">', body)
+    body = re.sub(r"<h3>", '<h3 style="font-size:14px;color:#111111;">', body)
+    body = re.sub(r"<blockquote>", '<blockquote style="border-left:3px solid #111111;'
+                  'background:#f7f7f3;padding:6px 10px;color:%s;">' % MUTED, body)
     body = re.sub(r"<a href=", f'<a style="color:{LINK};" href=', body)
-    body = re.sub(r"<hr\s*/?>", '<hr style="border:1px solid #e3e7ef;" />', body)
+    body = re.sub(r"<hr\s*/?>", '<hr style="border:1px solid #e2e2dc;" />', body)
     if repaired_incomplete:
         body += _render_incomplete_warning()
 

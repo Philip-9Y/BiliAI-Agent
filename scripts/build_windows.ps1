@@ -11,7 +11,8 @@ if ($LASTEXITCODE -ne 0) {
   python -m pip install pyinstaller
 }
 
-$icon = "D:\Study-AI.ico"
+$icon = "assets\zero.ico"
+if (-not (Test-Path $icon)) { $icon = "D:\Study-AI.ico" }
 $iconArgs = @()
 if (Test-Path $icon) { $iconArgs = @("--icon", $icon) }
 
