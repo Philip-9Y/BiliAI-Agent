@@ -22,41 +22,45 @@ QSS = """
     font-size: 13px;
     color: #1f2329;
 }
-QWidget#Root { background: #f6f7fb; }
+QWidget#Root { background: #f2f5fb; }
+QWidget#ChatPage {
+    background: qradialgradient(cx:0.82, cy:0.08, radius:1.25, fx:0.82, fy:0.08,
+        stop:0 #eaf2ff, stop:0.42 #f6f8fd, stop:1 #f1f4fa);
+}
 QFrame#NavRail {
-    background: #fbfcff;
-    border-right: 1px solid #edf0f6;
+    background: #0b1220;
+    border-right: 1px solid #1e293b;
 }
 QFrame#Sidebar {
-    background: #ffffff;
+    background: #fbfcff;
     border-right: 1px solid #e8ebf1;
 }
 QFrame#Content { background: transparent; }
-QPushButton#RailButton {
+QToolButton#RailButton {
     background: transparent;
     border: none;
     border-left: 3px solid transparent;
-    border-radius: 9px;
-    color: #7b8497;
-    font-size: 12px;
+    border-radius: 10px;
+    color: #94a3b8;
+    font-size: 11px;
     font-weight: 600;
-    padding: 12px 0;
+    padding: 7px 0 5px 0;
 }
-QPushButton#RailButton:hover { background: #f1f5fb; color: #1f2937; }
-QPushButton#RailButton:checked {
-    background: #eaf1ff;
-    border-left: 3px solid #2563eb;
-    color: #1d4ed8;
+QToolButton#RailButton:hover { background: #162033; color: #e2e8f0; }
+QToolButton#RailButton:checked {
+    background: #172554;
+    border-left: 3px solid #60a5fa;
+    color: #dbeafe;
 }
-QPushButton#RailAction {
+QToolButton#RailAction {
     background: transparent;
     border: none;
-    border-radius: 9px;
-    color: #8a94a6;
-    font-size: 11px;
-    padding: 10px 0;
+    border-radius: 10px;
+    color: #64748b;
+    font-size: 10px;
+    padding: 6px 0 4px 0;
 }
-QPushButton#RailAction:hover { background: #f1f5fb; color: #1f2937; }
+QToolButton#RailAction:hover { background: #162033; color: #cbd5e1; }
 QLabel#SidebarSection {
     color: #9aa3b2;
     font-size: 10px;
@@ -86,6 +90,32 @@ QPushButton#Suggestion {
     padding: 6px 12px;
 }
 QPushButton#Suggestion:hover { background: #eaf1ff; border-color: #cdddf8; color: #1d4ed8; }
+QPushButton#ActionTile {
+    background: #ffffff;
+    border: 1px solid #e3e9f4;
+    border-radius: 13px;
+    color: #1f2937;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 12px;
+    text-align: left;
+}
+QPushButton#ActionTile:hover {
+    background: #eef5ff;
+    border-color: #bcd4fb;
+    color: #1d4ed8;
+}
+QPushButton#SendButton {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #3b82f6, stop:1 #2563eb);
+    border: none;
+    border-radius: 15px;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0 16px;
+}
+QPushButton#SendButton:hover { background: #1d4ed8; }
+QPushButton#SendButton:disabled { background: #c7d7f8; color: #f5f8ff; }
 
 QLabel#AppTitle { font-size: 18px; font-weight: 700; color: #111827; }
 QLabel#AppSubtitle { color: #8a94a6; font-size: 11px; }
@@ -408,24 +438,24 @@ QPushButton#NavButton {
 QPushButton#NavButton:hover { background: #eef2f9; color: #111827; }
 
 QFrame#TitleBar {
-    background: #ffffff;
-    border-bottom: 1px solid #e8ebf1;
+    background: #0b1220;
+    border-bottom: 1px solid #1e293b;
 }
-QLabel#TitleBarTitle { color: #111827; font-size: 12px; font-weight: 600; }
+QLabel#TitleBarTitle { color: #e2e8f0; font-size: 12px; font-weight: 600; }
 QPushButton#TitleButton {
     background: transparent;
     border: none;
     border-radius: 6px;
-    color: #4b5563;
+    color: #94a3b8;
     padding: 0;
     font-size: 13px;
 }
-QPushButton#TitleButton:hover { background: #eef2f9; color: #111827; }
+QPushButton#TitleButton:hover { background: #1e293b; color: #f8fafc; }
 QPushButton#TitleCloseButton {
     background: transparent;
     border: none;
     border-radius: 6px;
-    color: #4b5563;
+    color: #94a3b8;
     padding: 0;
     font-size: 15px;
 }

@@ -310,10 +310,11 @@ for step in range(8):
 
 ### 导航与页面过渡
 
-`MainWindow._build_nav_rail()` 创建左侧导航；`_switch_page()` 负责页面切换、active 同步和 170ms 淡入。
-淡入在 260ms 内未完成会自动清除 `QGraphicsOpacityEffect`，避免白屏。
+`MainWindow._build_nav_rail()` 创建深色命令栏；`_switch_page()` 负责即时切换和 active 同步。
+`toggle_sidebar()` 用 180ms `maximumWidth` 动画收起/展开会话侧栏，`Ctrl+B` 可触发。
 
-`_build_welcome()` 是欢迎卡片；`_apply_suggestion()` 把快捷提示填入输入框。
+`_build_welcome()` 是首页卡片；`_apply_suggestion()` 把快捷提示填入输入框。
+流式回答由 `_stream_timer` 按 33ms 合并刷新，避免每个 token 重排。
 
 ### 运行状态
 

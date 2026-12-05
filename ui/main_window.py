@@ -7,12 +7,11 @@ from __future__ import annotations
 
 import json
 
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, Signal
+from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup,
     QFrame,
-    QGraphicsOpacityEffect,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -26,6 +25,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QStackedWidget,
     QTextEdit,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -35,6 +35,7 @@ from core.local_llm import OllamaClient
 from core.store import Store
 from ui.answer_render import render_answer
 from ui.memory_pane import MemoryPane
+from ui.nav_icons import nav_icon
 from ui.notes_pane import NotesPane
 from ui.pet_art import render_pet
 from ui.theme import make_icon
@@ -61,6 +62,14 @@ class _TitleBar(QFrame):
         title.setAttribute(Qt.WA_TransparentForMouseEvents, True)
         layout.addWidget(icon)
         layout.addWidget(title)
+        layout.addSpacing(6)
+        self.sidebar_btn = QPushButton("☰")
+        self.sidebar_btn.setObjectName("TitleButton")
+        self.sidebar_btn.setFixedSize(34, 26)
+        self.sidebar_btn.setToolTip("收起/展开会话列表（Ctrl+B）")
+        self.sidebar_btn.setFocusPolicy(Qt.NoFocus)
+        self.sidebar_btn.clicked.connect(window.toggle_sidebar)
+        layout.addWidget(self.sidebar_btn)
         layout.addStretch(1)
 
         self.min_btn = QPushButton("—")
@@ -133,11 +142,12 @@ class MainWindow(QWidget):
         self._running_sid = ""
         self._live_bubble: dict | None = None
         self._live_stream_text = ""
-        self._page_anim: QPropertyAnimation | None = None
-        self._page_effect: QGraphicsOpacityEffect | None = None
-        self._page_timer = QTimer(self)
-        self._page_timer.setSingleShot(True)
-        self._page_timer.timeout.connect(self._clear_page_effect)
+        self._sidebar_anim: QPropertyAnimation | None = None
+        self._sidebar_collapsed = False
+        self._stream_timer = QTimer(self)
+        self._stream_timer.setSingleShot(True)
+        self._stream_timer.setInterval(33)
+        self._stream_timer.timeout.connect(self._paint_stream)
 
         self.setWindowTitle("BiliAI Agent · 路飞")
         self.setWindowIcon(make_icon())
@@ -157,6 +167,8 @@ class MainWindow(QWidget):
         self._sync_nav(0)
         self._back_shortcut = QShortcut(QKeySequence("Esc"), self)
         self._back_shortcut.activated.connect(self._back_to_chat)
+        self._sidebar_shortcut = QShortcut(QKeySequence("Ctrl+B"), self)
+        self._sidebar_shortcut.activated.connect(self.toggle_sidebar)
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self) -> None:
@@ -197,12 +209,22 @@ class MainWindow(QWidget):
 
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
-        for index, label in ((0, "对话"), (1, "笔记"), (2, "记忆")):
-            button = QPushButton(label)
+        for index, label, icon_name in (
+            (0, "对话", "chat"),
+            (1, "笔记", "notes"),
+            (2, "记忆", "memory"),
+        ):
+            button = QToolButton()
             button.setObjectName("RailButton")
+            button.setText(label)
+            button.setIcon(nav_icon(icon_name))
+            button.setIconSize(QSize(20, 20))
+            button.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
             button.setCheckable(True)
             button.setCursor(Qt.PointingHandCursor)
-            button.setToolTip({"对话": "对话工作台", "笔记": "笔记库", "记忆": "长期记忆"}[label])
+            button.setToolTip(
+                {"对话": "对话工作台", "笔记": "笔记库", "记忆": "长期记忆"}[label]
+            )
             button.clicked.connect(
                 lambda _checked=False, page=index: self._switch_page(page)
             )
@@ -211,12 +233,16 @@ class MainWindow(QWidget):
         self.nav_group.button(0).setChecked(True)
 
         layout.addStretch(1)
-        for label, handler, tip in (
-            ("插件", self.plugins_requested.emit, "插件管理"),
-            ("设置", self.settings_requested.emit, "打开设置"),
+        for label, icon_name, handler, tip in (
+            ("插件", "plugins", self.plugins_requested.emit, "插件管理"),
+            ("设置", "settings", self.settings_requested.emit, "打开设置"),
         ):
-            button = QPushButton(label)
+            button = QToolButton()
             button.setObjectName("RailAction")
+            button.setText(label)
+            button.setIcon(nav_icon(icon_name))
+            button.setIconSize(QSize(18, 18))
+            button.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
             button.setCursor(Qt.PointingHandCursor)
             button.setToolTip(tip)
             button.clicked.connect(handler)
@@ -226,7 +252,10 @@ class MainWindow(QWidget):
     def _build_sidebar(self) -> QWidget:
         side = QFrame()
         side.setObjectName("Sidebar")
-        side.setFixedWidth(276)
+        side.setMinimumWidth(276)
+        side.setMaximumWidth(276)
+        side.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Expanding)
+        self.sidebar = side
         layout = QVBoxLayout(side)
         layout.setContentsMargins(14, 16, 14, 12)
         layout.setSpacing(9)
@@ -315,6 +344,7 @@ class MainWindow(QWidget):
 
     def _build_chat_page(self) -> QWidget:
         page = QWidget()
+        page.setObjectName("ChatPage")
         layout = QVBoxLayout(page)
         layout.setContentsMargins(32, 18, 32, 18)
         layout.setSpacing(12)
@@ -389,7 +419,9 @@ class MainWindow(QWidget):
         self.stop_btn.hide()
         self.stop_btn.clicked.connect(self._stop)
         self.send_btn = QPushButton("发送")
-        self.send_btn.setObjectName("Primary")
+        self.send_btn.setObjectName("SendButton")
+        self.send_btn.setMinimumWidth(58)
+        self.send_btn.setFixedHeight(30)
         self.send_btn.clicked.connect(self._send)
         row.addWidget(self.screenshot_btn)
         row.addWidget(hint)
@@ -429,20 +461,20 @@ class MainWindow(QWidget):
 
         chips = QHBoxLayout()
         chips.setSpacing(8)
-        chips.addStretch(1)
         for label, prompt in (
-            ("解释画面", "解释一下当前画面里的内容"),
-            ("整理笔记", "把当前内容整理成笔记"),
-            ("查视频", "查一下当前视频讲了什么"),
+            ("解释画面\n截图 / 当前窗口", "解释一下当前画面里的内容"),
+            ("整理笔记\n要点自动成稿", "把当前内容整理成笔记"),
+            ("查视频\nB站上下文", "查一下当前视频讲了什么"),
         ):
             chip = QPushButton(label)
-            chip.setObjectName("Suggestion")
+            chip.setObjectName("ActionTile")
+            chip.setMinimumHeight(64)
+            chip.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
             chip.setCursor(Qt.PointingHandCursor)
             chip.clicked.connect(
                 lambda _checked=False, value=prompt: self._apply_suggestion(value)
             )
-            chips.addWidget(chip)
-        chips.addStretch(1)
+            chips.addWidget(chip, 1)
 
         capture = QPushButton("截图提问")
         capture.setObjectName("Primary")
@@ -541,7 +573,7 @@ class MainWindow(QWidget):
         session = self.store.get_session(sid)
         if not session:
             return
-        self._switch_page(0, animate=False)
+        self._switch_page(0)
         self._active_sid = sid
         self._live_bubble = None
         self._reset_chat_container()
@@ -565,7 +597,7 @@ class MainWindow(QWidget):
         self._scroll_bottom()
 
     def new_chat(self) -> None:
-        self._switch_page(0, animate=False)
+        self._switch_page(0)
         self.show_empty()
         self.composer.setFocus()
 
@@ -702,18 +734,26 @@ class MainWindow(QWidget):
         self._set_running(True, sid)
         self._enable_composer(False)
         self._live_stream_text = ""
+        self._stream_timer.stop()
         self._begin_live_bubble()
 
     def agent_delta(self, sid: str, text: str) -> None:
         if sid != self._active_sid or self._live_bubble is None or not text:
             return
         self._live_stream_text += text
+        # 不是每个 token 都重排 QTextBrowser；33ms 合并一次，流式更顺
+        if not self._stream_timer.isActive():
+            self._stream_timer.start()
+
+    def _paint_stream(self) -> None:
+        if self._live_bubble is None:
+            return
         body = self._live_bubble["body"]
         try:
             body.setTextFormat(Qt.PlainText)
             body.setText(self._live_stream_text)
         except RuntimeError:
-            pass
+            return
         self._scroll_bottom()
 
     def agent_step(self, sid: str, step: dict) -> None:
@@ -724,6 +764,7 @@ class MainWindow(QWidget):
 
     def agent_finished(self, sid: str, text: str) -> None:
         if sid == self._active_sid:
+            self._stream_timer.stop()
             if self._live_bubble is not None:
                 body = self._live_bubble["body"]
                 try:
@@ -741,6 +782,7 @@ class MainWindow(QWidget):
 
     def agent_failed(self, sid: str, message: str) -> None:
         if sid == self._active_sid:
+            self._stream_timer.stop()
             if self._live_bubble is not None:
                 body = self._live_bubble["body"]
                 try:
@@ -899,49 +941,47 @@ class MainWindow(QWidget):
         if button is not None:
             button.setChecked(True)
 
-    def _clear_page_effect(self) -> None:
-        if hasattr(self, "stack"):
-            self.stack.setGraphicsEffect(None)
-        self._page_effect = None
-        self._page_anim = None
+    def toggle_sidebar(self) -> None:
+        """收起/展开会话列表；只动画宽度，不重建内容。"""
+        if not hasattr(self, "sidebar"):
+            return
+        if self._sidebar_anim is not None:
+            self._sidebar_anim.stop()
+        if self._sidebar_collapsed:
+            self.sidebar.show()
+            self.sidebar.setMinimumWidth(0)
+            self.sidebar.setMaximumWidth(0)
+            start, end = 0, 276
+        else:
+            self.sidebar.setMinimumWidth(0)
+            start, end = self.sidebar.width(), 0
+        anim = QPropertyAnimation(self.sidebar, b"maximumWidth", self)
+        anim.setDuration(180)
+        anim.setStartValue(max(0, start))
+        anim.setEndValue(end)
+        anim.setEasingCurve(QEasingCurve.OutCubic)
 
-    def _switch_page(self, index: int, animate: bool = True) -> None:
-        """切换主页面，带轻量淡入；不重建页面，避免闪烁。"""
+        def finished() -> None:
+            self._sidebar_collapsed = end == 0
+            if end == 0:
+                self.sidebar.hide()
+                self.sidebar.setMaximumWidth(0)
+            else:
+                self.sidebar.setMinimumWidth(276)
+                self.sidebar.setMaximumWidth(276)
+            self._sidebar_anim = None
+
+        anim.finished.connect(finished)
+        self._sidebar_anim = anim
+        anim.start()
+
+    def _switch_page(self, index: int) -> None:
+        """切换页面：即时切换，避免整页透明动画带来的卡顿。"""
         if not hasattr(self, "stack"):
             return
-        if self.stack.currentIndex() == index:
-            self._sync_nav(index)
-            return
-        self.stack.setCurrentIndex(index)
+        if self.stack.currentIndex() != index:
+            self.stack.setCurrentIndex(index)
         self._sync_nav(index)
-        if not animate or not self.isVisible():
-            self._clear_page_effect()
-            return
-        try:
-            if self._page_anim is not None:
-                self._page_anim.stop()
-            if self._page_timer.isActive():
-                self._page_timer.stop()
-            effect = QGraphicsOpacityEffect(self.stack)
-            effect.setOpacity(0.0)
-            self.stack.setGraphicsEffect(effect)
-            anim = QPropertyAnimation(effect, b"opacity", self)
-            anim.setDuration(170)
-            anim.setStartValue(0.0)
-            anim.setEndValue(1.0)
-            anim.setEasingCurve(QEasingCurve.OutCubic)
-
-            def finished() -> None:
-                self._page_timer.stop()
-                self._clear_page_effect()
-
-            anim.finished.connect(finished)
-            self._page_effect = effect
-            self._page_anim = anim
-            self._page_timer.start(260)
-            anim.start()
-        except Exception:  # noqa: BLE001
-            self._clear_page_effect()
 
     def show_notes(self, select: str | None = None) -> None:
         self._switch_page(1)
