@@ -93,18 +93,24 @@ class AuthService:
         if len(password) > 128:
             raise AuthError("密码过长")
         salt = secrets.token_bytes(16)
+        created = _now()
         try:
             with self._lock:
                 user_id = uuid.uuid4().hex
                 self._conn.execute(
                     "INSERT INTO users (id, username, password_hash, created_at, last_login) "
                     "VALUES (?, ?, ?, ?, ?)",
-                    (user_id, username, _hash_password(password, salt), _now(), _now()),
+                    (user_id, username, _hash_password(password, salt), created, created),
                 )
                 self._conn.commit()
         except sqlite3.IntegrityError as exc:
             raise AuthError("这个用户名已经存在") from exc
-        return {"id": user_id, "username": username}
+        return {
+            "id": user_id,
+            "username": username,
+            "created_at": created,
+            "last_login": created,
+        }
 
     def login(self, username: str, password: str) -> dict:
         username = (username or "").strip()
@@ -112,7 +118,7 @@ class AuthService:
             raise AuthError("请输入用户名和密码")
         with self._lock:
             row = self._conn.execute(
-                "SELECT id, username, password_hash FROM users WHERE username = ?",
+                "SELECT id, username, password_hash, created_at FROM users WHERE username = ?",
                 (username,),
             ).fetchone()
             if row is None or not _verify_password(password, row["password_hash"]):
@@ -121,7 +127,12 @@ class AuthService:
                 "UPDATE users SET last_login = ? WHERE id = ?", (_now(), row["id"])
             )
             self._conn.commit()
-        return {"id": str(row["id"]), "username": str(row["username"])}
+        return {
+            "id": str(row["id"]),
+            "username": str(row["username"]),
+            "created_at": str(row["created_at"]),
+            "last_login": _now(),
+        }
 
     def close(self) -> None:
         with self._lock:

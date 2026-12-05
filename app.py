@@ -135,7 +135,7 @@ def main() -> int:
     config = Config()
     auth = AuthService(DATA_DIR / "auth.db")
     try:
-        login = LoginDialog(auth)
+        login = LoginDialog(auth, start_register="--register" in sys.argv)
         if login.exec() != QDialog.Accepted or login.user is None:
             return 0
         user = login.user
@@ -164,7 +164,7 @@ def main() -> int:
     memory = MemoryManager(store, config)
     agent = ConversationAgent(store, config, registry, memory=memory)
     main_window = MainWindow(store, config)
-    main_window.set_account_name(str(user["username"]))
+    main_window.set_account(user, profile_count)
     controller = Controller(
         store, config, main_window, agent, context_watcher=watcher, bridge=bridge
     )
@@ -238,6 +238,12 @@ def main() -> int:
 
     def switch_account() -> None:
         """关闭当前实例并启动登录窗口，让用户切换账号。"""
+        restart_for_login(False)
+
+    def create_account() -> None:
+        restart_for_login(True)
+
+    def restart_for_login(register: bool) -> None:
         try:
             config.data["pet_pos"] = [pet.x(), pet.y()]
             config.save()
@@ -245,11 +251,14 @@ def main() -> int:
             pass
         server.close()
         QLocalServer.removeServer(SERVER_NAME)
+        extra = ["--register"] if register else []
         if getattr(sys, "frozen", False):
-            QProcess.startDetached(sys.executable, [], str(APP_DIR))
+            QProcess.startDetached(sys.executable, extra, str(APP_DIR))
         else:
             QProcess.startDetached(
-                sys.executable, [str(APP_DIR / "app.py")], str(APP_DIR)
+                sys.executable,
+                [str(APP_DIR / "app.py"), *extra],
+                str(APP_DIR),
             )
         quit_app()
 
@@ -260,6 +269,8 @@ def main() -> int:
     act_settings.triggered.connect(controller.open_settings)
     act_account.triggered.connect(switch_account)
     act_quit.triggered.connect(quit_app)
+    main_window.switch_account_requested.connect(switch_account)
+    main_window.create_account_requested.connect(create_account)
     tray.setContextMenu(menu)
     tray.activated.connect(
         lambda reason: show_main() if reason == QSystemTrayIcon.DoubleClick else None

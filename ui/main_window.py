@@ -38,6 +38,7 @@ from ui.memory_pane import MemoryPane
 from ui.nav_icons import nav_icon
 from ui.notes_pane import NotesPane
 from ui.pet_art import render_pet
+from ui.profile_pane import ProfilePane
 from ui.theme import make_icon
 from ui.utils import elide, format_time
 
@@ -132,6 +133,8 @@ class MainWindow(QWidget):
     memory_toggle_requested = Signal(str, bool)
     memory_delete_requested = Signal(str)
     memory_update_requested = Signal(str, str, str)
+    switch_account_requested = Signal()
+    create_account_requested = Signal()
     hidden_to_tray = Signal()
 
     def __init__(self, store: Store, config: Config, parent=None) -> None:
@@ -216,6 +219,7 @@ class MainWindow(QWidget):
             (0, "对话", "chat"),
             (1, "笔记", "notes"),
             (2, "记忆", "memory"),
+            (3, "我的", "profile"),
         ):
             button = QToolButton()
             button.setObjectName("RailButton")
@@ -226,7 +230,12 @@ class MainWindow(QWidget):
             button.setCheckable(True)
             button.setCursor(Qt.PointingHandCursor)
             button.setToolTip(
-                {"对话": "对话工作台", "笔记": "笔记库", "记忆": "长期记忆"}[label]
+                {
+                    "对话": "对话工作台",
+                    "笔记": "笔记库",
+                    "记忆": "长期记忆",
+                    "我的": "个人主页",
+                }[label]
             )
             button.toggled.connect(
                 lambda checked, b=button, n=icon_name: b.setIcon(
@@ -349,6 +358,10 @@ class MainWindow(QWidget):
         self.memory_pane.toggle_requested.connect(self.memory_toggle_requested.emit)
         self.memory_pane.delete_requested.connect(self.memory_delete_requested.emit)
         self.memory_pane.update_requested.connect(self.memory_update_requested.emit)
+        self.profile_pane = ProfilePane(self.store)
+        self.profile_pane.switch_requested.connect(self.switch_account_requested.emit)
+        self.profile_pane.create_requested.connect(self.create_account_requested.emit)
+        self.stack.addWidget(self.profile_pane)
         return self.stack
 
     def _build_chat_page(self) -> QWidget:
@@ -1003,8 +1016,13 @@ class MainWindow(QWidget):
     def refresh_notes(self, select: str | None = None) -> None:
         self.notes_pane.refresh(select)
 
-    def set_account_name(self, username: str) -> None:
+    def set_account(self, user: dict, account_count: int = 1) -> None:
+        username = str(user.get("username") or "本机账号")
         self.subtitle_label.setText(f"零 · {username} / 在线")
+        self.profile_pane.set_account(user, account_count)
+
+    def set_account_name(self, username: str) -> None:
+        self.set_account({"username": username}, 1)
 
     def _sync_nav(self, index: int) -> None:
         button = self.nav_group.button(index) if hasattr(self, "nav_group") else None
@@ -1052,6 +1070,8 @@ class MainWindow(QWidget):
         if self.stack.currentIndex() != index:
             self.stack.setCurrentIndex(index)
         self._sync_nav(index)
+        if index == 3 and hasattr(self, "profile_pane"):
+            self.profile_pane.refresh()
 
     def show_notes(self, select: str | None = None) -> None:
         self._switch_page(1)
@@ -1060,6 +1080,10 @@ class MainWindow(QWidget):
     def show_memory(self) -> None:
         self._switch_page(2)
         self.refresh_memories()
+
+    def show_profile(self) -> None:
+        self._switch_page(3)
+        self.profile_pane.refresh()
 
     def show_chat(self) -> None:
         self._switch_page(0)

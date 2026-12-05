@@ -19,10 +19,11 @@ from ui.pet_art import render_pet
 
 
 class LoginDialog(QDialog):
-    def __init__(self, auth: AuthService, parent=None) -> None:
+    def __init__(self, auth: AuthService, parent=None, start_register: bool = False) -> None:
         super().__init__(parent)
         self.auth = auth
         self.user: dict | None = None
+        self.start_register = start_register
         self.setWindowTitle("BiliAI Agent · 登录")
         self.setObjectName("LoginDialog")
         self.setFixedSize(460, 650)
@@ -127,7 +128,7 @@ class LoginDialog(QDialog):
         return page
 
     def _start_mode(self) -> None:
-        if self.auth.count_users() == 0:
+        if self.start_register or self.auth.count_users() == 0:
             self._show_register()
             self.register_name.setFocus()
         else:
@@ -136,11 +137,13 @@ class LoginDialog(QDialog):
             self.login_password.setFocus()
 
     def _show_register(self) -> None:
+        self.setWindowTitle("BiliAI Agent · 创建账号")
         self.stack.setCurrentIndex(1)
         self.register_error.setText("")
         self.register_name.setFocus()
 
     def _show_login(self) -> None:
+        self.setWindowTitle("BiliAI Agent · 登录")
         self.stack.setCurrentIndex(0)
         self.login_error.setText("")
         self.login_name.setFocus()

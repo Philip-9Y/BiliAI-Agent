@@ -142,6 +142,17 @@ def render_memory(store: Store, config: Config, path: Path) -> None:
     print("saved", path)
 
 
+def render_profile(store: Store, config: Config, path: Path) -> None:
+    window = _new_window(store, config)
+    window.set_account({"username": "alice", "created_at": "2026-12-05T16:00:00"}, 2)
+    window.show_profile()
+    QTest.qWait(180)
+    window.grab().save(str(path))
+    window.hide()
+    window.deleteLater()
+    print("saved", path)
+
+
 def render_login(root: Path, path: Path) -> None:
     auth = AuthService(root / "auth.db")
     dialog = LoginDialog(auth)
@@ -185,6 +196,7 @@ def main() -> int:
         render_chat(store, config, ASSETS / "screenshot_chat.png")
         render_notes(store, config, ASSETS / "screenshot_notes.png")
         render_memory(store, config, ASSETS / "screenshot_memory.png")
+        render_profile(store, config, ASSETS / "screenshot_profile.png")
         store.close()
         render_login(root, ASSETS / "screenshot_login.png")
 

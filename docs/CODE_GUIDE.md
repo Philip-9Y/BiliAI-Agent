@@ -308,6 +308,11 @@ for step in range(8):
 `ConversationAgent.delta` → `MainWindow.agent_delta` → 纯文本逐段追加；  
 `finished` 后用 `render_answer` 渲染 Markdown/公式。
 
+### 个人主页
+
+`ui/profile_pane.py` 显示当前账号、创建时间、对话/笔记/记忆统计，并提供切换账号、创建账号、打开数据目录。
+切换/创建通过 `MainWindow` 信号回到 `app.py`，由 `restart_for_login(register)` 重启到登录/注册界面。
+
 ### 账号与数据隔离
 
 `core/auth.py`：SQLite 账号表、PBKDF2 密码哈希、`user_data_dir()` 和 `prepare_user_data()`。  

@@ -57,6 +57,13 @@ def nav_icon(name: str, color: str = "#6f6f69", size: int = 40) -> QIcon:
             (30, 20, 36, 20),
         ):
             painter.drawLine(QPointF(x1, y1), QPointF(x2, y2))
+    elif name == "profile":
+        painter.drawEllipse(QPointF(20, 14), 6, 6)
+        path = QPainterPath()
+        path.moveTo(8, 34)
+        path.cubicTo(9, 25, 14, 22, 20, 22)
+        path.cubicTo(26, 22, 31, 25, 32, 34)
+        painter.drawPath(path)
     else:
         painter.drawEllipse(QPointF(20, 20), 13, 13)
 

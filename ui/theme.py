@@ -207,6 +207,35 @@ QFrame#EntityStage {
     border: 1px solid #deded7;
     border-radius: 24px;
 }
+QFrame#ProfileHero {
+    background: #f7f7f3;
+    border: 1px solid #e5e5df;
+    border-radius: 18px;
+}
+QLabel#ProfileAvatar {
+    background: #ecece7;
+    border: 1px solid #deded7;
+    border-radius: 18px;
+}
+QLabel#ProfileName { font-size: 22px; font-weight: 600; color: #111111; }
+QLabel#ProfileMeta { color: #777770; font-size: 11px; }
+QFrame#StatCard {
+    background: #ffffff;
+    border: 1px solid #e7e7e0;
+    border-radius: 14px;
+}
+QLabel#StatNumber { font-size: 24px; font-weight: 600; color: #111111; }
+QLabel#StatLabel { color: #8a8a84; font-size: 10px; }
+QFrame#ProfileInfo {
+    background: #fafaf7;
+    border: 1px solid #e8e8e1;
+    border-radius: 14px;
+}
+QLabel#DataPath {
+    color: #555550;
+    font-size: 10px;
+    font-family: "Cascadia Mono", Consolas, monospace;
+}
 QLabel#Crumb {
     color: #9a9a94;
     font-size: 10px;

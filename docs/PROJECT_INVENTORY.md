@@ -89,6 +89,7 @@ Study-AI/
 | --- | --- |
 | `__init__.py` | 空包标记 |
 | `login_dialog.py` | 本机账号登录/注册界面 |
+| `profile_pane.py` | 个人主页：账号、统计、切换/创建 |
 | `auth.py` | 账号表、PBKDF2 密码哈希、用户数据目录 |
 | `main_window.py` | **主窗口**：无边框黑白标题栏、会话列表、对话流、输入框、页面切换 |
 | `notes_pane.py` | 笔记页：列表 + 编辑器 + Markdown/公式预览 + 自动保存 + 导出 |
