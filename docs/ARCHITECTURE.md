@@ -1,6 +1,6 @@
 # BiliAI Agent · 架构说明
 
-> 版本：2026-10-17 黑白版（对话式 Agent）
+> 版本：2026-12-05 黑白版（账号 / 培养舱 / 权限）
 > 适用读者：项目作者本人、想维护/扩展这个项目的开发者。
 
 ---
@@ -540,3 +540,69 @@ python -m unittest discover -s tests -t .
 - 改进清单：`docs/IMPROVEMENTS.md`
 
 > 代码逐模块说明见 [CODE_GUIDE.md](CODE_GUIDE.md)。
+
+
+---
+
+## 2026-12 第二阶段：账号、培养舱、权限
+
+### 启动顺序
+
+```text
+QApplication
+→ 单实例 QLocalServer
+→ Config
+→ AuthService(data/auth.db)
+→ LoginDialog（登录/注册）
+→ user_dir = data/users/<user_id>/
+→ 首账号继承旧 data/（SQLite backup）
+→ set_active_data_dir(user_dir)
+→ Store(user_dir)
+→ ContextWatcher / BrowserBridge / ToolRegistry
+→ PluginManager
+→ EntityState + PermissionPolicy
+→ 管理员：register_admin_tools + ConversationAgent(permission, entity)
+→ MainWindow(is_admin, accounts)
+→ Controller / PetWindow / Tray / Hotkey
+```
+
+### 数据边界
+
+```text
+data/auth.db                    账号、角色、PBKDF2 哈希
+data/users/<user_id>/bili_ask.db 会话/消息/笔记/记忆
+data/users/<user_id>/captures/   截图
+data/users/<user_id>/entity_state.json  情感、宪法、学习来源
+data/users/<user_id>/permissions.json   权限模式
+```
+
+- `core/config.set_active_data_dir()` 让 Word/笔记/遥测跟着当前账号走。
+- 密码不可逆；管理员只能重置，不能查看。
+- API Key/模型仍是设备级 `config.json`，账号共用。
+
+### 管理员与培养
+
+- `role=admin|user`；`scripts/admin_switch.py` 创建/提升/重置密码。
+- `ui/cultivation_pane.py`：情感面板、权限按钮、人格宪法、摘要、联网学习、账号总览。
+- `core/entity.py`：情感状态机 + 摘要提取；`EntityState` 写入 system prompt。
+- `core/permissions.py`：默认 observe；只读工具白名单；管理员学习/宪法工具不受电脑权限限制。
+- `core/admin_tools.py`：`remember_behavior_rule`、`learn_online_topic`。
+- `core/emotion_learning.py`：OpenAlex 固定主题/任意主题摘要；网页内容不可信，只做资料。
+
+### 情感路由
+
+```text
+普通简单问答 → local:auto
+截图 → cloud:screenshot
+情感/关系表达 → cloud:emotional（即使手动选云端也优先）
+复杂/工具 → cloud:auto
+```
+
+本地 `qwen2.5-3b` 的安全对齐会拒答亲密表达，因此情感表达强制云端人格模型；系统提示要求先回应情感再说明边界。
+
+### 新增风险
+
+- 本地数据未加密；同一 Windows 用户可读。
+- 管理员账号泄露等于全部账号数据泄露。
+- 完全信任仍只执行明确指令，但尚未接入完整 OS UI Automation。
+- 网页学习只读取摘要，仍可能被投毒/错误内容影响，必须管理员采纳。

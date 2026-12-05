@@ -71,6 +71,11 @@ Study-AI/
 | `context.py` | 前台窗口/进程/视频标题上下文、`ContextWatcher` |
 | `controller.py` | 业务编排：截图流程、文字消息、Agent 回调、确认、记忆/笔记入口 |
 | `conversation.py` | **对话式 Agent 核心**：构建 messages、工具循环、持久化、发信号 |
+| `auth.py` | 账号表、角色、PBKDF2 密码哈希、用户目录 |
+| `entity.py` | ZERO 情感状态、人格宪法、摘要提取 |
+| `permissions.py` | 权限模式与工具白名单 |
+| `emotion_learning.py` | OpenAlex 情感/主题学习 |
+| `admin_tools.py` | 管理员对话学习/行为规则工具 |
 | `hotkey.py` | Win32 全局热键线程（RegisterHotKey + 消息循环） |
 | `llm.py` | DeepSeek/OpenAI 兼容客户端：chat、stream、tool calling、图片编码 |
 | `memory.py` | 长期记忆：检索、注入 prompt、LLM 整理合并 |
@@ -91,12 +96,6 @@ Study-AI/
 | `login_dialog.py` | 本机账号登录/注册界面 |
 | `profile_pane.py` | 个人主页：账号、统计、切换/创建 |
 | `cultivation_pane.py` | 管理员培养舱：情感、权限、摘要、联网学习 |
-| `core/entity.py` | ZERO 情感状态与摘要 |
-| `core/permissions.py` | 权限模式与工具白名单 |
-| `core/emotion_learning.py` | OpenAlex 情感论文学习 |
-| `core/admin_tools.py` | 管理员对话学习/宪法工具 |
-| `scripts/admin_switch.py` | 管理员角色/密码 CLI |
-| `auth.py` | 账号表、PBKDF2 密码哈希、用户数据目录 |
 | `main_window.py` | **主窗口**：无边框黑白标题栏、会话列表、对话流、输入框、页面切换 |
 | `notes_pane.py` | 笔记页：列表 + 编辑器 + Markdown/公式预览 + 自动保存 + 导出 |
 | `memory_pane.py` | 记忆页：卡片、启停、编辑、删除、整理入口 |
@@ -111,6 +110,17 @@ Study-AI/
 | `utils.py` | 时间格式化、文本截断、PIL→QPixmap |
 
 ---
+
+## 4.1 scripts/：构建与管理员
+
+| 文件 | 作用 |
+| --- | --- |
+| `admin_switch.py` | 创建管理员、提升/降级、重置密码 |
+| `build_windows.ps1` | PyInstaller + worker 构建 |
+| `sign_windows.ps1` | 代码签名 |
+| `Study-AI.iss` | Inno Setup 模板 |
+| `install_embedding_model.py` | 安装 BGE 模型 |
+| `eval_tasks.py` | 任务评测 |
 
 ## 5. tests/：测试与开发脚本
 
@@ -329,3 +339,16 @@ python -c "import sqlite3; c=sqlite3.connect('data/bili_ask.db'); print({t:c.exe
 
 - 维护手册：`docs/MAINTENANCE.md`
 - 代码指南：`docs/CODE_GUIDE.md`
+
+## 2026-12 第二阶段：账号 / 培养舱 / 管理员
+
+- `core/auth.py`：本机账号、角色、PBKDF2、用户数据目录
+- `ui/login_dialog.py`：登录/注册
+- `ui/profile_pane.py`：个人主页
+- `ui/cultivation_pane.py`：管理员培养舱
+- `core/entity.py`：情感状态/宪法/摘要
+- `core/permissions.py`：权限模式
+- `core/emotion_learning.py`：OpenAlex 联网学习
+- `core/admin_tools.py`：对话学习/行为规则
+- `scripts/admin_switch.py`：管理员 CLI
+- `data/auth.db` + `data/users/<id>/`：账号与隔离数据

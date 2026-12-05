@@ -44,7 +44,12 @@ ui/main_window.py（工具卡片 + 最终答案）
 
 | 函数/逻辑 | 作用 |
 | --- | --- |
-| `main()` | 启动入口 |
+| `main()` | 启动入口；先登录，再创建 Store |
+| `LoginDialog` | 登录/注册；`--register` 直接注册模式 |
+| `AuthService` | `data/auth.db`、角色、PBKDF2、用户目录 |
+| `EntityState` | 情感状态、人格宪法、学习来源 |
+| `PermissionPolicy` | 观察/建议/单次/会话/完全信任；工具门禁 |
+| `register_admin_tools()` | 管理员对话学习/行为规则工具 |
 | `setup_logging()` | 文件日志；windowed 无 stderr 时只写文件 |
 | `--check` 分支 | 不创建 Qt，直接跑 `core.selfcheck.run_self_check` |
 | `--sandbox-worker` 分支 | 打包后作为沙箱 worker 入口的兜底 |
@@ -314,7 +319,8 @@ for step in range(8):
 `core/permissions.py`：权限模式与只读工具白名单。  
 `core/emotion_learning.py`：OpenAlex 固定主题学习（不可信网页只作资料）。  
 `ui/cultivation_pane.py`：情感面板、权限按钮、摘要、联网学习。  
-`scripts/admin_switch.py`：管理员创建/提升/降级 CLI。
+`scripts/admin_switch.py`：管理员创建/提升/降级/重置密码 CLI。
+
 `core/admin_tools.py`：管理员对话工具 `learn_online_topic` / `remember_behavior_rule`。
 账号总览使用 `AuthService.list_users()` + `user_stats()`，不读取密码。
 
@@ -349,6 +355,20 @@ for step in range(8):
 
 `MainWindow._add_step_card` 遇到 `type=status` 时渲染为 `RunStatus` 小标签；
 历史会话通过 `_parse_steps(meta)` 回放。
+
+---
+
+### 账号与管理员数据
+
+```text
+data/auth.db
+data/users/<user_id>/bili_ask.db
+data/users/<user_id>/entity_state.json
+data/users/<user_id>/permissions.json
+```
+
+`core/auth.py` 只存密码哈希；`ui/cultivation_pane.py` 的账号总览只显示角色/统计/目录，不显示密码。
+管理员运行 `python scripts/admin_switch.py <user> --promote|--demote|--reset-password`。
 
 ---
 

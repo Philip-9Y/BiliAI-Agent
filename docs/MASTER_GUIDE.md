@@ -27,8 +27,8 @@ Study-AI/
 ├── requirements.txt       Python 依赖
 ├── README.md              使用说明
 │
-├── core/                  业务核心（15 个 py）
-├── ui/                    界面（15 个 py）
+├── core/                  业务核心（28 个 py）
+├── ui/                    界面（17 个 py）
 ├── tests/                 测试与开发脚本（13 个文件，10 个 unittest）
 ├── docs/                  文档（本文件 + 5 份深入文档）
 ├── assets/                图标 + 界面截图
@@ -61,6 +61,11 @@ Study-AI/
 | `context.py` | `ScreenContext`、`get_foreground_context`、`_fill_video`、`ContextWatcher` | 前台窗口/视频上下文 | ★★ |
 | `controller.py` | 截图流程、`send_text`、Agent 回调、确认、记忆/笔记入口 | 流程编排 | ★★★ |
 | `conversation.py` | `ConversationAgent`、`CHAT_SYSTEM_PROMPT`、`_build_messages`、`_run` | Agent 核心 | ★★★ |
+| `auth.py` | AuthService、PBKDF2、角色、用户目录 | 本机账号 | ★★★ |
+| `entity.py` | EntityState、情感状态、宪法、摘要 | 培养 | ★★★ |
+| `permissions.py` | PermissionPolicy、工具白名单 | 权限 | ★★★ |
+| `emotion_learning.py` | OpenAlex 情感/主题学习 | 联网学习 | ★★ |
+| `admin_tools.py` | 管理员对话工具 | 培养 | ★★★ |
 | `hotkey.py` | `HotkeyManager` 线程、Win32 热键 | 全局热键 | ★★ |
 | `llm.py` | `DeepSeekClient`、`chat_with_tools`、`stream_chat`、图片编码 | LLM 客户端 | ★★★ |
 | `memory.py` | `MemoryManager`：检索、注入、整理、合并 | 长期记忆 | ★★ |
@@ -74,6 +79,9 @@ Study-AI/
 | 文件 | 内容 | 作用 | 优先级 |
 | --- | --- | --- | --- |
 | `__init__.py` | 空 | 包标记 | — |
+| `login_dialog.py` | 登录/注册 | 账号 | ★★★ |
+| `profile_pane.py` | 个人主页 | 账号 | ★★ |
+| `cultivation_pane.py` | 管理员培养舱 | 培养 | ★★★ |
 | `main_window.py` | `_TitleBar`、`_Composer`、`MainWindow`、页面栈、信号 | 主界面 | ★★★ |
 | `notes_pane.py` | 笔记列表 + 编辑器 + 自动保存/导出 | 笔记页 | ★★ |
 | `memory_pane.py` | 记忆卡片、启停/编辑/删除/整理 | 记忆页 | ★★ |
@@ -98,6 +106,11 @@ Study-AI/
 | `test_plugins.py` | 插件加载、安装、卸载 |
 | `test_render.py` | Markdown/公式/代码/表格/异常公式 |
 | `test_pet.py` | 桌宠状态、双击 |
+| `test_auth.py` | 账号注册/登录/角色/哈希/旧库继承 |
+| `test_entity.py` | 情感状态持久化、权限默认观察 |
+| `test_router.py` | 本地/云端/情感/截图路由 |
+| `test_bridge.py` | 浏览器桥上下文 |
+| `test_retry.py` | HTTP 重试/退避 |
 | `live_api_check.py` | 手动真实 API 连通性（会产生少量费用） |
 | `render_screenshots.py` | 不弹窗生成 `assets/screenshot_*.png` |
 | `__init__.py` | 包标记 |
@@ -184,14 +197,18 @@ data/
 
 ```
 QApplication
+→ 单实例
 → Config
+→ AuthService + LoginDialog
+→ 当前账号 user_dir
+→ set_active_data_dir
 → Store
-→ ContextWatcher
-→ ToolRegistry
+→ ContextWatcher / ToolRegistry
 → PluginManager.load_all()
-→ MemoryManager
+→ MemoryManager + EntityState + PermissionPolicy
+→ 管理员注册 admin tools
 → ConversationAgent
-→ MainWindow
+→ MainWindow + Profile/Cultivation
 → Controller
 → PetWindow
 → Tray + HotkeyManager
