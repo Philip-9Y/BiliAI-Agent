@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from core.config import DATA_DIR
+from core.config import get_data_dir
 from core.context import ContextWatcher, parse_bvid
 
 
@@ -170,7 +170,7 @@ def build_default_registry(watcher: ContextWatcher | None = None, store=None) ->
         if store is not None:
             note_id = store.add_note(title or "学习笔记", content, tags or "agent")
             return f"笔记已保存（id={note_id}）：{title or '学习笔记'}"
-        notes_dir = DATA_DIR / "notes"
+        notes_dir = get_data_dir() / "notes"
         notes_dir.mkdir(parents=True, exist_ok=True)
         path = notes_dir / "agent-notes.md"
         with path.open("a", encoding="utf-8") as handle:

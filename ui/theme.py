@@ -487,6 +487,23 @@ QComboBox QAbstractItemView {
 QCheckBox { spacing: 8px; }
 
 QDialog { background: #ffffff; }
+QDialog#LoginDialog { background: #f5f5f2; }
+QFrame#LoginCard {
+    background: #ffffff;
+    border: 1px solid #e5e5df;
+    border-radius: 24px;
+}
+QLabel#LoginTitle { font-size: 24px; font-weight: 600; color: #111111; }
+QLabel#LoginSubtitle { color: #8a8a84; font-size: 11px; }
+QLabel#LoginError { color: #111111; font-size: 11px; min-height: 18px; }
+QPushButton#LinkButton {
+    background: transparent;
+    border: none;
+    color: #777770;
+    font-size: 11px;
+    padding: 6px;
+}
+QPushButton#LinkButton:hover { color: #111111; text-decoration: underline; }
 QToolTip {
     background: #111111;
     color: #ffffff;

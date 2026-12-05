@@ -18,8 +18,10 @@ from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPixmap  # noqa: E4
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
+from core.auth import AuthService  # noqa: E402
 from core.config import Config  # noqa: E402
 from core.store import Store  # noqa: E402
+from ui.login_dialog import LoginDialog  # noqa: E402
 from ui.main_window import MainWindow  # noqa: E402
 from ui.pet_art import render_pet  # noqa: E402
 from ui.theme import apply_theme  # noqa: E402
@@ -140,6 +142,17 @@ def render_memory(store: Store, config: Config, path: Path) -> None:
     print("saved", path)
 
 
+def render_login(root: Path, path: Path) -> None:
+    auth = AuthService(root / "auth.db")
+    dialog = LoginDialog(auth)
+    dialog.show()
+    QTest.qWait(120)
+    dialog.grab().save(str(path))
+    dialog.close()
+    auth.close()
+    print("saved", path)
+
+
 def render_pet_asset(path: Path) -> None:
     width, height = 240, 280
     pixmap = QPixmap(width, height)
@@ -173,6 +186,7 @@ def main() -> int:
         render_notes(store, config, ASSETS / "screenshot_notes.png")
         render_memory(store, config, ASSETS / "screenshot_memory.png")
         store.close()
+        render_login(root, ASSETS / "screenshot_login.png")
 
     render_pet_asset(ASSETS / "screenshot_pet.png")
     for leftover in ("screenshot_answer.png", "screenshot_agent.png"):

@@ -308,6 +308,12 @@ for step in range(8):
 `ConversationAgent.delta` → `MainWindow.agent_delta` → 纯文本逐段追加；  
 `finished` 后用 `render_answer` 渲染 Markdown/公式。
 
+### 账号与数据隔离
+
+`core/auth.py`：SQLite 账号表、PBKDF2 密码哈希、`user_data_dir()` 和 `prepare_user_data()`。  
+`ui/login_dialog.py`：登录/注册界面。  
+`app.main()` 先登录，再把 `config.get_data_dir()` 切到当前账号目录，之后才创建 `Store`。
+
 ### 导航与页面过渡
 
 `MainWindow._build_nav_rail()` 创建黑白命令栏；`_switch_page()` 负责即时切换和 active 同步。

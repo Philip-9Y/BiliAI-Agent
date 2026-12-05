@@ -12,7 +12,7 @@ from PySide6.QtGui import QCursor, QGuiApplication
 from PySide6.QtWidgets import QDialog, QMessageBox
 
 from core.capture import crop_image, grab_primary_screen
-from core.config import DATA_DIR, Config
+from core.config import Config, get_data_dir
 from core.context import ContextWatcher, get_foreground_context, parse_bvid
 from core.conversation import ConversationAgent
 from core.memory import MemoryManager
@@ -59,7 +59,7 @@ class Controller(QObject):
         self.bridge = bridge
         self.memory = agent.memory or MemoryManager(store, config)
         self.telemetry = Telemetry(
-            DATA_DIR, enabled=bool(config.data.get("telemetry_enabled", True))
+            get_data_dir(), enabled=bool(config.data.get("telemetry_enabled", True))
         )
         self._question_provider = question_provider or self._ask_question
 

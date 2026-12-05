@@ -280,6 +280,7 @@ class MainWindow(QWidget):
         title.setObjectName("AppTitle")
         subtitle = QLabel("零 · B站学习实体 / 在线")
         subtitle.setObjectName("AppSubtitle")
+        self.subtitle_label = subtitle
         header.addWidget(title)
         header.addWidget(subtitle)
         top_layout.addLayout(header)
@@ -1001,6 +1002,9 @@ class MainWindow(QWidget):
     # ------------------------------------------------------------------ 笔记/记忆
     def refresh_notes(self, select: str | None = None) -> None:
         self.notes_pane.refresh(select)
+
+    def set_account_name(self, username: str) -> None:
+        self.subtitle_label.setText(f"零 · {username} / 在线")
 
     def _sync_nav(self, index: int) -> None:
         button = self.nav_group.button(index) if hasattr(self, "nav_group") else None

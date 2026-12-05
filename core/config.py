@@ -17,6 +17,19 @@ else:
     APP_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = APP_DIR / "config.json"
 DATA_DIR = APP_DIR / "data"
+_ACTIVE_DATA_DIR = DATA_DIR
+
+
+def set_active_data_dir(path) -> None:
+    """登录后把截图、笔记、遥测切到当前账号的数据目录。"""
+    global _ACTIVE_DATA_DIR
+    _ACTIVE_DATA_DIR = Path(path)
+    _ACTIVE_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def get_data_dir() -> Path:
+    return _ACTIVE_DATA_DIR
+
 
 DEFAULTS = {
     "api_key": "",

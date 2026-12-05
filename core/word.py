@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core.config import DATA_DIR
+from core.config import get_data_dir
 
 
 def _latest_capture() -> Path | None:
-    folder = DATA_DIR / "captures"
+    folder = get_data_dir() / "captures"
     if not folder.exists():
         return None
     files = sorted(folder.rglob("*.png"), key=lambda item: item.stat().st_mtime, reverse=True)
@@ -120,7 +120,7 @@ def insert_screenshot_to_word(caption: str = "") -> str:
     from PIL import ImageGrab
 
     when = datetime.now()
-    folder = DATA_DIR / "captures" / when.strftime("%Y-%m-%d")
+    folder = get_data_dir() / "captures" / when.strftime("%Y-%m-%d")
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / (when.strftime("%H%M%S_%f")[:-3] + "_word.png")
     ImageGrab.grab(all_screens=False).save(path, format="PNG")
@@ -147,7 +147,7 @@ def insert_clipboard_image_to_word(caption: str = "") -> str:
         path = images[0]
     else:
         when = datetime.now()
-        folder = DATA_DIR / "captures" / when.strftime("%Y-%m-%d")
+        folder = get_data_dir() / "captures" / when.strftime("%Y-%m-%d")
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / (when.strftime("%H%M%S_%f")[:-3] + "_clipboard.png")
         content.save(path, format="PNG")

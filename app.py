@@ -14,13 +14,14 @@ import os
 import queue
 import sys
 
-from PySide6.QtCore import QPoint, QTimer, Qt
+from PySide6.QtCore import QPoint, QProcess, QTimer, Qt
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
-from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
+from PySide6.QtWidgets import QApplication, QDialog, QMenu, QSystemTrayIcon
 
+from core.auth import AuthService, prepare_user_data, user_data_dir
 from core.bridge import BrowserBridge
-from core.config import APP_DIR, DATA_DIR, Config
+from core.config import APP_DIR, DATA_DIR, Config, set_active_data_dir
 from core.context import ContextWatcher
 from core.controller import Controller
 from core.conversation import ConversationAgent
@@ -30,6 +31,7 @@ from core.plugins import PluginManager
 from core.store import Store
 from core.tools import build_default_registry
 from ui.main_window import MainWindow
+from ui.login_dialog import LoginDialog
 from ui.pet_window import PetWindow
 from ui.plugins_dialog import PluginsDialog
 from ui.theme import apply_theme, make_icon
@@ -96,7 +98,7 @@ def main() -> int:
             store.close()
     if sys.platform == "win32":
         try:
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("BiliAsk.Luffy.v5")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("BiliAsk.Zero.v6")
         except Exception:
             pass
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
@@ -106,7 +108,9 @@ def main() -> int:
     app.setApplicationName("BiliAI Agent")
     app.setQuitOnLastWindowClosed(False)
     apply_theme(app)
-    icon_file = APP_DIR / "assets" / "luffy_v3.ico"
+    icon_file = APP_DIR / "assets" / "zero.ico"
+    if not icon_file.exists():
+        icon_file = APP_DIR / "assets" / "luffy_v3.ico"
     if not icon_file.exists():
         icon_file = APP_DIR / "assets" / "luffy_v2.ico"
     if not icon_file.exists():
@@ -127,10 +131,28 @@ def main() -> int:
     server = QLocalServer()
     server.listen(SERVER_NAME)
 
-    # ---------------------------------------------------------- 数据与核心
+    # ---------------------------------------------------------- 本机账号
     config = Config()
-    store = Store(DATA_DIR)
-    store.import_legacy_jsonl(DATA_DIR / "notes.jsonl")
+    auth = AuthService(DATA_DIR / "auth.db")
+    try:
+        login = LoginDialog(auth)
+        if login.exec() != QDialog.Accepted or login.user is None:
+            return 0
+        user = login.user
+        profile_count = auth.count_users()
+    finally:
+        auth.close()
+
+    user_dir = user_data_dir(DATA_DIR, str(user["id"]))
+    if profile_count == 1:
+        # 第一个账号继承旧版 data/ 的聊天、截图和笔记
+        prepare_user_data(user_dir, DATA_DIR)
+    set_active_data_dir(user_dir)
+    LOGGER.info("登录账号: %s", user["username"])
+
+    # ---------------------------------------------------------- 数据与核心
+    store = Store(user_dir)
+    store.import_legacy_jsonl(user_dir / "notes.jsonl")
 
     watcher = ContextWatcher()
     bridge = BrowserBridge(int(config.data.get("bridge_port", 8765)))
@@ -142,6 +164,7 @@ def main() -> int:
     memory = MemoryManager(store, config)
     agent = ConversationAgent(store, config, registry, memory=memory)
     main_window = MainWindow(store, config)
+    main_window.set_account_name(str(user["username"]))
     controller = Controller(
         store, config, main_window, agent, context_watcher=watcher, bridge=bridge
     )
@@ -166,6 +189,7 @@ def main() -> int:
     menu.addSeparator()
     act_plugins = menu.addAction("插件管理…")
     act_settings = menu.addAction("设置…")
+    act_account = menu.addAction("切换账号…")
     menu.addSeparator()
     act_quit = menu.addAction("退出")
 
@@ -212,11 +236,29 @@ def main() -> int:
         app.quit()
         QTimer.singleShot(800, lambda: os._exit(0))
 
+    def switch_account() -> None:
+        """关闭当前实例并启动登录窗口，让用户切换账号。"""
+        try:
+            config.data["pet_pos"] = [pet.x(), pet.y()]
+            config.save()
+        except Exception:
+            pass
+        server.close()
+        QLocalServer.removeServer(SERVER_NAME)
+        if getattr(sys, "frozen", False):
+            QProcess.startDetached(sys.executable, [], str(APP_DIR))
+        else:
+            QProcess.startDetached(
+                sys.executable, [str(APP_DIR / "app.py")], str(APP_DIR)
+            )
+        quit_app()
+
     act_show.triggered.connect(show_main)
     act_capture.triggered.connect(controller.start_capture)
     act_pet.toggled.connect(lambda checked: set_pet_enabled(checked))
     act_plugins.triggered.connect(open_plugins)
     act_settings.triggered.connect(controller.open_settings)
+    act_account.triggered.connect(switch_account)
     act_quit.triggered.connect(quit_app)
     tray.setContextMenu(menu)
     tray.activated.connect(
