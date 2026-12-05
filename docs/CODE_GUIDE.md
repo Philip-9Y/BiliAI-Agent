@@ -308,6 +308,14 @@ for step in range(8):
 `ConversationAgent.delta` → `MainWindow.agent_delta` → 纯文本逐段追加；  
 `finished` 后用 `render_answer` 渲染 Markdown/公式。
 
+### 管理员培养舱
+
+`core/entity.py`：情感状态机、摘要提取。  
+`core/permissions.py`：权限模式与只读工具白名单。  
+`core/emotion_learning.py`：OpenAlex 固定主题学习（不可信网页只作资料）。  
+`ui/cultivation_pane.py`：情感面板、权限按钮、摘要、联网学习。  
+`scripts/admin_switch.py`：管理员创建/提升/降级 CLI。
+
 ### 个人主页
 
 `ui/profile_pane.py` 显示当前账号、创建时间、对话/笔记/记忆统计，并提供切换账号、创建账号、打开数据目录。

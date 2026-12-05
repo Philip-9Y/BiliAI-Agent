@@ -231,6 +231,63 @@ QFrame#ProfileInfo {
     border: 1px solid #e8e8e1;
     border-radius: 14px;
 }
+QFrame#CultivationCard {
+    background: #ffffff;
+    border: 1px solid #e7e7e0;
+    border-radius: 16px;
+}
+QLabel#AdminBadge {
+    background: #111111;
+    color: #ffffff;
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 9px;
+    font-weight: 600;
+}
+QLabel#EntityQuote {
+    color: #777770;
+    font-size: 11px;
+    font-style: italic;
+}
+QLabel#MetricValue { font-size: 22px; font-weight: 600; color: #111111; }
+QLabel#MetricName { color: #8a8a84; font-size: 10px; }
+QPushButton#PermButton {
+    background: #f7f7f3;
+    border: 1px solid #e6e6df;
+    border-radius: 9px;
+    padding: 7px 10px;
+    color: #666660;
+    font-size: 10px;
+}
+QPushButton#PermButton:hover { border-color: #c9c9c2; color: #111111; }
+QPushButton#PermButton:checked {
+    background: #111111;
+    border-color: #111111;
+    color: #ffffff;
+}
+QTextEdit#SummaryBox {
+    background: #fafaf7;
+    border: 1px solid #e7e7e0;
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 12px;
+}
+QLineEdit#ConstitutionInput {
+    background: #fafaf7;
+    border: 1px solid #e7e7e0;
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 12px;
+}
+QLineEdit#ConstitutionInput:focus { border-color: #111111; background: #ffffff; }
+QListWidget#LearningList {
+    background: #fafaf7;
+    border: 1px solid #e7e7e0;
+    border-radius: 10px;
+    outline: none;
+}
+QListWidget#LearningList::item { padding: 7px; border-bottom: 1px solid #eeeeE8; }
+QListWidget#LearningList::item:selected { background: #f0f0ea; color: #111111; }
 QLabel#DataPath {
     color: #555550;
     font-size: 10px;

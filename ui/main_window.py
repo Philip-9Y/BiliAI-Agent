@@ -31,9 +31,12 @@ from PySide6.QtWidgets import (
 )
 
 from core.config import Config
+from core.entity import EntityState
 from core.local_llm import OllamaClient
+from core.permissions import PermissionPolicy
 from core.store import Store
 from ui.answer_render import render_answer, split_markdown
+from ui.cultivation_pane import CultivationPane
 from ui.memory_pane import MemoryPane
 from ui.nav_icons import nav_icon
 from ui.notes_pane import NotesPane
@@ -137,10 +140,21 @@ class MainWindow(QWidget):
     create_account_requested = Signal()
     hidden_to_tray = Signal()
 
-    def __init__(self, store: Store, config: Config, parent=None) -> None:
+    def __init__(
+        self,
+        store: Store,
+        config: Config,
+        parent=None,
+        entity_state: EntityState | None = None,
+        permission_policy: PermissionPolicy | None = None,
+        is_admin: bool = False,
+    ) -> None:
         super().__init__(parent)
         self.store = store
         self.config = config
+        self.entity_state = entity_state or EntityState(store.data_dir)
+        self.permission_policy = permission_policy or PermissionPolicy(store.data_dir)
+        self.is_admin = bool(is_admin)
         self._active_sid = ""
         self._running_sid = ""
         self._live_bubble: dict | None = None
@@ -215,12 +229,15 @@ class MainWindow(QWidget):
 
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
-        for index, label, icon_name in (
+        pages = [
             (0, "对话", "chat"),
             (1, "笔记", "notes"),
             (2, "记忆", "memory"),
             (3, "我的", "profile"),
-        ):
+        ]
+        if self.is_admin:
+            pages.append((4, "培养", "cultivation"))
+        for index, label, icon_name in pages:
             button = QToolButton()
             button.setObjectName("RailButton")
             button.setText(label)
@@ -235,6 +252,7 @@ class MainWindow(QWidget):
                     "笔记": "笔记库",
                     "记忆": "长期记忆",
                     "我的": "个人主页",
+                    "培养": "管理员培养舱",
                 }[label]
             )
             button.toggled.connect(
@@ -362,6 +380,16 @@ class MainWindow(QWidget):
         self.profile_pane.switch_requested.connect(self.switch_account_requested.emit)
         self.profile_pane.create_requested.connect(self.create_account_requested.emit)
         self.stack.addWidget(self.profile_pane)
+        if self.is_admin:
+            self.cultivation_pane = CultivationPane(
+                self.store, self.entity_state, self.permission_policy
+            )
+            cultivation_scroll = QScrollArea()
+            cultivation_scroll.setWidgetResizable(True)
+            cultivation_scroll.setFrameShape(QFrame.NoFrame)
+            cultivation_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            cultivation_scroll.setWidget(self.cultivation_pane)
+            self.stack.addWidget(cultivation_scroll)
         return self.stack
 
     def _build_chat_page(self) -> QWidget:
@@ -760,6 +788,7 @@ class MainWindow(QWidget):
             return
         self.composer.clear()
         self._enable_composer(False)
+        self.entity_state.observe("user", text)
         self.message_sent.emit(self._active_sid, text)
 
     def _stop(self) -> None:
@@ -817,6 +846,7 @@ class MainWindow(QWidget):
 
     def agent_finished(self, sid: str, text: str) -> None:
         if sid == self._active_sid:
+            self.entity_state.observe("assistant", text)
             self._stream_timer.stop()
             if self._live_bubble is not None:
                 body = self._live_bubble["body"]
@@ -1072,6 +1102,8 @@ class MainWindow(QWidget):
         self._sync_nav(index)
         if index == 3 and hasattr(self, "profile_pane"):
             self.profile_pane.refresh()
+        if index == 4 and hasattr(self, "cultivation_pane"):
+            self.cultivation_pane.refresh()
 
     def show_notes(self, select: str | None = None) -> None:
         self._switch_page(1)
@@ -1084,6 +1116,11 @@ class MainWindow(QWidget):
     def show_profile(self) -> None:
         self._switch_page(3)
         self.profile_pane.refresh()
+
+    def show_cultivation(self) -> None:
+        if self.is_admin:
+            self._switch_page(4)
+            self.cultivation_pane.refresh()
 
     def show_chat(self) -> None:
         self._switch_page(0)

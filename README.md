@@ -53,6 +53,45 @@ data/users/<user_id>/       该账号的聊天、截图、笔记、记忆
 - API Key 和模型设置是设备级 `config.json`，由所有账号共用
 - 本地数据库未加密；同一 Windows 用户下的其他程序仍可能读到文件
 
+## 管理员培养舱
+
+![培养舱](assets/screenshot_cultivation.png)
+
+仅 `role=admin` 的账号可见「培养」入口。
+
+- 情感状态：愉悦、唤醒、信任、亲近、好奇、稳定
+- 权限按钮：仅观察 / 只建议 / 单次批准 / 本会话托管 / 完全信任（仅明确指令）
+- 精简摘要：从最近对话提取，可手动存入长期记忆
+- 联网情感学习：从 OpenAlex 学术索引读取固定主题摘要，必须管理员选中采纳
+- 权限策略会在 Agent 执行工具前检查；默认仅观察
+
+### 创建管理员 yzc
+
+不要使用聊天里出现过的旧密码。打开终端运行：
+
+```powershell
+cd "D:\deepseek harness workplace\usually\Study-AI"
+python scripts\admin_switch.py yzc --create-admin
+```
+
+按提示输入**新的**管理员密码。之后用 `yzc` 登录，左侧才会出现「培养」。
+
+如果 `yzc` 已经作为普通账号存在，改用：
+
+```powershell
+python scripts\admin_switch.py yzc --promote
+```
+
+普通账号仍然可以注册和登录，但看不到培养舱。
+
+### 通过代码切换角色
+
+```powershell
+python scripts\admin_switch.py <用户名> --promote
+python scripts\admin_switch.py <用户名> --demote
+python scripts\admin_switch.py --list
+```
+
 ## 对话即 Agent
 
 - 在底部输入框直接说：**“查一下我现在看的视频讲了什么，整理成笔记”**
@@ -303,7 +342,7 @@ Study-AI/
 ## 测试
 
 ```powershell
-# 70 项单元 + 交互流程测试（离屏，不弹窗）
+# 73 项单元 + 交互流程测试（离屏，不弹窗）
 python -m unittest discover -s tests -t . -v
 
 # 真实 API 连通性（发合成图，产生极少量 token 费用）

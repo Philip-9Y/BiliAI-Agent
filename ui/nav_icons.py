@@ -64,6 +64,15 @@ def nav_icon(name: str, color: str = "#6f6f69", size: int = 40) -> QIcon:
         path.cubicTo(9, 25, 14, 22, 20, 22)
         path.cubicTo(26, 22, 31, 25, 32, 34)
         painter.drawPath(path)
+    elif name == "cultivation":
+        painter.drawEllipse(QPointF(20, 20), 7, 7)
+        for x1, y1, x2, y2 in (
+            (20, 5, 20, 10),
+            (20, 30, 20, 35),
+            (5, 20, 10, 20),
+            (30, 20, 35, 20),
+        ):
+            painter.drawLine(QPointF(x1, y1), QPointF(x2, y2))
     else:
         painter.drawEllipse(QPointF(20, 20), 13, 13)
 

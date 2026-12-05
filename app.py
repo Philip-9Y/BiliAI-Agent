@@ -25,8 +25,10 @@ from core.config import APP_DIR, DATA_DIR, Config, set_active_data_dir
 from core.context import ContextWatcher
 from core.controller import Controller
 from core.conversation import ConversationAgent
+from core.entity import EntityState
 from core.hotkey import DEFAULT_BINDINGS, HotkeyManager
 from core.memory import MemoryManager
+from core.permissions import PermissionPolicy
 from core.plugins import PluginManager
 from core.store import Store
 from core.tools import build_default_registry
@@ -162,8 +164,24 @@ def main() -> int:
     plugin_manager.load_all()
 
     memory = MemoryManager(store, config)
-    agent = ConversationAgent(store, config, registry, memory=memory)
-    main_window = MainWindow(store, config)
+    entity = EntityState(user_dir)
+    permission_policy = PermissionPolicy(user_dir)
+    is_admin = str(user.get("role") or "user") == "admin"
+    agent = ConversationAgent(
+        store,
+        config,
+        registry,
+        memory=memory,
+        permission=permission_policy if is_admin else None,
+        entity=entity if is_admin else None,
+    )
+    main_window = MainWindow(
+        store,
+        config,
+        entity_state=entity,
+        permission_policy=permission_policy,
+        is_admin=is_admin,
+    )
     main_window.set_account(user, profile_count)
     controller = Controller(
         store, config, main_window, agent, context_watcher=watcher, bridge=bridge

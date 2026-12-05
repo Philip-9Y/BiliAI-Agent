@@ -66,12 +66,21 @@ class AuthService:
                 id TEXT PRIMARY KEY,
                 username TEXT NOT NULL UNIQUE COLLATE NOCASE,
                 password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'user',
                 created_at TEXT NOT NULL,
                 last_login TEXT
             );
             """
         )
+        self._ensure_role_column()
         self._conn.commit()
+
+    def _ensure_role_column(self) -> None:
+        columns = [row[1] for row in self._conn.execute("PRAGMA table_info(users)")]
+        if "role" not in columns:
+            self._conn.execute(
+                "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'"
+            )
 
     def count_users(self) -> int:
         with self._lock:
@@ -108,6 +117,7 @@ class AuthService:
         return {
             "id": user_id,
             "username": username,
+            "role": "user",
             "created_at": created,
             "last_login": created,
         }
@@ -118,7 +128,7 @@ class AuthService:
             raise AuthError("请输入用户名和密码")
         with self._lock:
             row = self._conn.execute(
-                "SELECT id, username, password_hash, created_at FROM users WHERE username = ?",
+                "SELECT id, username, password_hash, role, created_at FROM users WHERE username = ?",
                 (username,),
             ).fetchone()
             if row is None or not _verify_password(password, row["password_hash"]):
@@ -130,9 +140,28 @@ class AuthService:
         return {
             "id": str(row["id"]),
             "username": str(row["username"]),
+            "role": str(row["role"] or "user"),
             "created_at": str(row["created_at"]),
             "last_login": _now(),
         }
+
+    def set_role(self, username: str, role: str) -> None:
+        if role not in {"admin", "user"}:
+            raise AuthError("角色只能是 admin 或 user")
+        with self._lock:
+            cursor = self._conn.execute(
+                "UPDATE users SET role = ? WHERE username = ?", (role, username)
+            )
+            self._conn.commit()
+            if cursor.rowcount == 0:
+                raise AuthError("用户不存在")
+
+    def list_users(self) -> list[dict]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT id, username, role, created_at, last_login FROM users ORDER BY created_at"
+            ).fetchall()
+        return [dict(row) for row in rows]
 
     def close(self) -> None:
         with self._lock:

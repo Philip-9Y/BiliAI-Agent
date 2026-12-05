@@ -39,6 +39,12 @@ class AuthTest(unittest.TestCase):
         self.assertTrue(row["password_hash"].startswith("pbkdf2_sha256$"))
         self.assertNotIn("secret123", row["password_hash"])
 
+    def test_admin_role(self) -> None:
+        self.auth.register("yzc", "new-password-123")
+        self.assertEqual(self.auth.login("yzc", "new-password-123")["role"], "user")
+        self.auth.set_role("yzc", "admin")
+        self.assertEqual(self.auth.login("yzc", "new-password-123")["role"], "admin")
+
     def test_duplicate_username(self) -> None:
         self.auth.register("alice", "secret123")
         with self.assertRaises(AuthError):

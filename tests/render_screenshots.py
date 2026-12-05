@@ -20,6 +20,8 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from core.auth import AuthService  # noqa: E402
 from core.config import Config  # noqa: E402
+from core.entity import EntityState  # noqa: E402
+from core.permissions import PermissionPolicy  # noqa: E402
 from core.store import Store  # noqa: E402
 from ui.login_dialog import LoginDialog  # noqa: E402
 from ui.main_window import MainWindow  # noqa: E402
@@ -153,6 +155,28 @@ def render_profile(store: Store, config: Config, path: Path) -> None:
     print("saved", path)
 
 
+def render_cultivation(store: Store, config: Config, path: Path) -> None:
+    entity = EntityState(store.data_dir)
+    policy = PermissionPolicy(store.data_dir)
+    window = MainWindow(
+        store,
+        config,
+        entity_state=entity,
+        permission_policy=policy,
+        is_admin=True,
+    )
+    window.setAttribute(Qt.WA_DontShowOnScreen, True)
+    window.resize(1240, 820)
+    window.show()
+    window.set_account({"username": "yzc", "created_at": "2026-12-05T16:00:00"}, 2)
+    window.show_cultivation()
+    QTest.qWait(200)
+    window.grab().save(str(path))
+    window.hide()
+    window.deleteLater()
+    print("saved", path)
+
+
 def render_login(root: Path, path: Path) -> None:
     auth = AuthService(root / "auth.db")
     dialog = LoginDialog(auth)
@@ -197,6 +221,7 @@ def main() -> int:
         render_notes(store, config, ASSETS / "screenshot_notes.png")
         render_memory(store, config, ASSETS / "screenshot_memory.png")
         render_profile(store, config, ASSETS / "screenshot_profile.png")
+        render_cultivation(store, config, ASSETS / "screenshot_cultivation.png")
         store.close()
         render_login(root, ASSETS / "screenshot_login.png")
 

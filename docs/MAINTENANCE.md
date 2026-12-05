@@ -12,7 +12,7 @@
 | 项目 | 状态 |
 | --- | --- |
 | 源码 | `main` 分支，最新提交见 `git log -1` |
-| 测试 | 70 项 unittest |
+| 测试 | 73 项 unittest |
 | 静态检查 | `pyflakes` 无输出；`vulture 80%` 无输出 |
 | 源码 App | 正常运行，浏览器桥 `127.0.0.1:8765` |
 | 安装包 | `dist/Study-AI-Setup.exe`（见第 7 节） |
@@ -48,7 +48,7 @@ Invoke-RestMethod http://127.0.0.1:8765/health
 
 期望：
 
-- 测试 70 项 OK
+- 测试 73 项 OK
 - `selfcheck.json` 的 `ok=true`
 - 热键被占用只算 warning
 - 浏览器桥返回 `ok=true`
@@ -79,7 +79,7 @@ Get-CimInstance Win32_Process |
 
 1. 改代码；
 2. 补/改测试；
-3. 跑 70 项测试；
+3. 跑 73 项测试；
 4. 跑 `pyflakes`、`vulture`；
 5. 重启源码 App 做一次手工冒烟：
    - 截图提问
