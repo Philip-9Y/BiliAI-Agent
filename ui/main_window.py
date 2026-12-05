@@ -33,7 +33,7 @@ from PySide6.QtWidgets import (
 from core.config import Config
 from core.local_llm import OllamaClient
 from core.store import Store
-from ui.answer_render import render_answer
+from ui.answer_render import render_answer, split_markdown
 from ui.memory_pane import MemoryPane
 from ui.nav_icons import nav_icon
 from ui.notes_pane import NotesPane
@@ -142,6 +142,9 @@ class MainWindow(QWidget):
         self._running_sid = ""
         self._live_bubble: dict | None = None
         self._live_stream_text = ""
+        self._render_generation = 0
+        self._session_messages: list[dict] = []
+        self._session_render_limit = 60
         self._sidebar_anim: QPropertyAnimation | None = None
         self._sidebar_collapsed = False
         self._stream_timer = QTimer(self)
@@ -521,6 +524,7 @@ class MainWindow(QWidget):
         self.composer.setFocus()
 
     def _reset_chat_container(self) -> None:
+        self._render_generation += 1
         old = self.chat_scroll.takeWidget()
         if old is not None:
             old.deleteLater()
@@ -587,8 +591,30 @@ class MainWindow(QWidget):
         self._switch_page(0)
         self._active_sid = sid
         self._live_bubble = None
+        self._session_messages = self.store.get_messages(sid)
+        self._session_render_limit = 60
+        self._render_session_window(session)
+        self.delete_btn.show()
+        self.note_btn.show()
+        self.status_label.setText(format_time(session["created_at"]))
+        self.chat_stack.setCurrentWidget(self.chat_scroll)
+        self._set_running(False)
+        self._enable_composer(True)
+        self._scroll_bottom()
+
+    def _render_session_window(self, session: dict) -> None:
+        """只实例化最近一页消息；更早消息按需加载，避免长会话卡死。"""
         self._reset_chat_container()
-        for index, message in enumerate(self.store.get_messages(sid)):
+        messages = self._session_messages
+        start = max(0, len(messages) - self._session_render_limit)
+        if start > 0:
+            older = QPushButton(f"加载更早的 {start} 条")
+            older.setObjectName("Ghost")
+            older.setCursor(Qt.PointingHandCursor)
+            older.clicked.connect(self._load_older_messages)
+            self.chat_layout.addWidget(older, 0, Qt.AlignHCenter)
+
+        for index, message in enumerate(messages[start:], start=start):
             steps = _parse_steps(message.get("meta"))
             if message["role"] == "user":
                 image_path = message.get("image_path") or (
@@ -597,15 +623,17 @@ class MainWindow(QWidget):
                 self._add_user_bubble(message["content"], image_path)
             elif message["role"] == "assistant":
                 self._add_assistant_bubble(message["content"], steps)
+
         self.title_label.setText(elide(session["question"], 54))
         self.set_video_context(session.get("context") or "")
-        self.delete_btn.show()
-        self.note_btn.show()
-        self.status_label.setText(format_time(session["created_at"]))
-        self.chat_stack.setCurrentWidget(self.chat_scroll)
-        self._set_running(False)
-        self._enable_composer(True)
-        self._scroll_bottom()
+
+    def _load_older_messages(self) -> None:
+        self._session_render_limit += 60
+        session = self.store.get_session(self._active_sid) if self._active_sid else None
+        if session:
+            self._render_session_window(session)
+            self.chat_stack.setCurrentWidget(self.chat_scroll)
+            QTimer.singleShot(0, lambda: self.chat_scroll.verticalScrollBar().setValue(0))
 
     def new_chat(self) -> None:
         self._switch_page(0)
@@ -778,11 +806,7 @@ class MainWindow(QWidget):
             self._stream_timer.stop()
             if self._live_bubble is not None:
                 body = self._live_bubble["body"]
-                try:
-                    body.setTextFormat(Qt.RichText)
-                    body.setText(render_answer(text))
-                except RuntimeError:
-                    pass
+                self._render_answer_into(body, text, scroll=True)
                 self._live_bubble = None
                 self._enable_composer(True)
                 self._set_running(False)
@@ -872,12 +896,43 @@ class MainWindow(QWidget):
         self.chat_layout.insertLayout(self.chat_layout.count() - 1, row)
         return frame, steps, body
 
+    def _render_answer_into(self, body, text: str, scroll: bool = False) -> None:
+        """长回答按 Markdown 块分帧渲染，避免一次 setHtml 卡住主线程。"""
+        chunks = split_markdown(text)
+        if not chunks:
+            body.setTextFormat(Qt.RichText)
+            body.setText("")
+            return
+        if len(chunks) == 1:
+            body.setTextFormat(Qt.RichText)
+            body.setText(render_answer(chunks[0]))
+            return
+
+        generation = self._render_generation
+
+        def step(index: int, html: str) -> None:
+            if generation != self._render_generation:
+                return
+            try:
+                body.setTextFormat(Qt.RichText)
+                body.setText(html)
+            except RuntimeError:
+                return
+            if index + 1 < len(chunks):
+                next_html = html + '<div style="height:8px;"></div>' + render_answer(
+                    chunks[index + 1]
+                )
+                QTimer.singleShot(12, lambda: step(index + 1, next_html))
+            elif scroll:
+                self._scroll_bottom()
+
+        step(0, render_answer(chunks[0]))
+
     def _add_assistant_bubble(self, text: str, steps: list[dict] | None = None) -> None:
         frame, steps_layout, body = self._add_assistant_shell("")
         for step in steps or []:
             self._add_step_card(steps_layout, step)
-        body.setTextFormat(Qt.RichText)
-        body.setText(render_answer(text))
+        self._render_answer_into(body, text)
 
     def _add_step_card(self, layout: QVBoxLayout, step: dict) -> None:
         kind = step.get("type")

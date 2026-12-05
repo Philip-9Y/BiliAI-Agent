@@ -194,6 +194,7 @@ def _render_environment(latex: str, display: bool) -> str | None:
     return joined
 
 
+@lru_cache(maxsize=256)
 def _math_image(latex: str, display: bool, _env_guard: bool = False) -> str | None:
     latex = latex.strip()
     if not latex:
@@ -287,7 +288,6 @@ def render_answer(text: str) -> str:
     if not text:
         return ""
     source = text.replace("\r\n", "\n")
-
     code_blocks: list[str] = []
     inline_codes: list[str] = []
     display_maths: list[str] = []
@@ -355,3 +355,46 @@ def render_answer(text: str) -> str:
         body += _render_incomplete_warning()
 
     return f'<div style="{_TAG_STYLE}">{body}</div>'
+
+
+def split_markdown(text: str, limit: int = 3600) -> list[str]:
+    """按空行安全切分长回答，避免一次 setHtml 阻塞 UI。
+
+    不在代码块或 $$ 公式块内部切断；超长段落最后才按行硬切。
+    """
+    source = (text or "").replace("\r\n", "\n")
+    if len(source) <= limit:
+        return [source] if source else []
+    lines = source.splitlines(keepends=True)
+    chunks: list[str] = []
+    buf: list[str] = []
+    size = 0
+    in_code = False
+    in_math = False
+
+    def flush() -> None:
+        nonlocal buf, size
+        part = "".join(buf).strip("\n")
+        if part:
+            chunks.append(part)
+        buf = []
+        size = 0
+
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_code = not in_code
+        elif not in_code and stripped == "$$":
+            in_math = not in_math
+        buf.append(line)
+        size += len(line)
+
+        if not in_code and not in_math and size >= limit and not stripped:
+            flush()
+        elif not in_code and not in_math and size >= limit * 2:
+            # 没有空行的超长段落：在行边界硬切
+            flush()
+
+    flush()
+    return chunks or [source]
+

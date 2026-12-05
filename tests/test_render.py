@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ui.answer_render import render_answer  # noqa: E402
+from ui.answer_render import render_answer, split_markdown  # noqa: E402
 
 
 class AnswerRenderTest(unittest.TestCase):
@@ -59,6 +59,21 @@ class AnswerRenderTest(unittest.TestCase):
         self.assertNotIn("**", html)
         self.assertNotIn("$\\", html)
         self.assertIn("长度限制", html)
+
+    def test_split_markdown_keeps_code_fence_together(self) -> None:
+        code = "```python\n" + "\n".join(f"x{i} = {i}" for i in range(120)) + "\n```"
+        text = "说明\n\n" + code + "\n\n" + "\n\n".join(f"第 {i} 段内容" for i in range(80))
+        chunks = split_markdown(text, limit=600)
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(any("```python" in chunk and "x119" in chunk for chunk in chunks))
+        self.assertEqual("".join(chunks).count("```"), 2)
+
+    def test_split_markdown_respects_display_math(self) -> None:
+        formula = "$$\n" + "\n".join(r"x_{%d} &= %d \\" % (i, i) for i in range(80)) + "\n$$"
+        text = "推导\n\n" + formula + "\n\n" + ("正文" * 800)
+        chunks = split_markdown(text, limit=500)
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(any("$$" in chunk and "x_{79}" in chunk for chunk in chunks))
 
 
 if __name__ == "__main__":

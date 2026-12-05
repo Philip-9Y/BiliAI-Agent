@@ -316,6 +316,8 @@ for step in range(8):
 `_build_welcome()` 是首页卡片；`_apply_suggestion()` 把快捷提示填入输入框。
 流式回答由 `_stream_timer` 按 33ms 合并刷新，避免每个 token 重排。
 
+长回答由 `split_markdown()` 切块，`_render_answer_into()` 用 12ms 定时器分帧追加；会话消息默认只加载最近 60 条，更早消息由“加载更早”按钮分页。
+
 ### 运行状态
 
 `ConversationAgent._status` 把以下步骤写入 `steps` 和消息 meta：
