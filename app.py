@@ -1,4 +1,4 @@
-"""B站学习助手 —— 桌面版入口（对话即 Agent）。
+"""BiliAI Agent —— 桌面版入口（对话即 Agent）。
 
     python app.py           启动
     python app.py --check   自检（热键注册 + 启动退出）
@@ -103,7 +103,7 @@ def main() -> int:
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )
     app = QApplication(sys.argv)
-    app.setApplicationName("B站学习助手")
+    app.setApplicationName("BiliAI Agent")
     app.setQuitOnLastWindowClosed(False)
     apply_theme(app)
     icon_file = APP_DIR / "assets" / "luffy_v3.ico"
@@ -157,7 +157,7 @@ def main() -> int:
         pet.move(default_pet_position(pet))
 
     tray = QSystemTrayIcon(icon, app)
-    tray.setToolTip("B站学习助手 · 路飞")
+    tray.setToolTip("BiliAI Agent · 路飞")
     menu = QMenu()
     act_show = menu.addAction("打开主界面")
     act_capture = menu.addAction("截图提问")
@@ -306,7 +306,7 @@ def main() -> int:
     def toast(message: str) -> None:
         LOGGER.info("提示: %s", message)
         if tray.isVisible():
-            tray.showMessage("B站学习助手", message, QSystemTrayIcon.Information, 2600)
+            tray.showMessage("BiliAI Agent", message, QSystemTrayIcon.Information, 2600)
 
     controller.toast.connect(toast)
 

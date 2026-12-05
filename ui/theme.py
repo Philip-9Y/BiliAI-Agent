@@ -23,11 +23,69 @@ QSS = """
     color: #1f2329;
 }
 QWidget#Root { background: #f6f7fb; }
+QFrame#NavRail {
+    background: #fbfcff;
+    border-right: 1px solid #edf0f6;
+}
 QFrame#Sidebar {
     background: #ffffff;
     border-right: 1px solid #e8ebf1;
 }
 QFrame#Content { background: transparent; }
+QPushButton#RailButton {
+    background: transparent;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 9px;
+    color: #7b8497;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 12px 0;
+}
+QPushButton#RailButton:hover { background: #f1f5fb; color: #1f2937; }
+QPushButton#RailButton:checked {
+    background: #eaf1ff;
+    border-left: 3px solid #2563eb;
+    color: #1d4ed8;
+}
+QPushButton#RailAction {
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    color: #8a94a6;
+    font-size: 11px;
+    padding: 10px 0;
+}
+QPushButton#RailAction:hover { background: #f1f5fb; color: #1f2937; }
+QLabel#SidebarSection {
+    color: #9aa3b2;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 8px 4px 2px 4px;
+}
+QLabel#HistoryEmpty {
+    color: #9aa3b2;
+    font-size: 11px;
+    line-height: 1.7;
+    padding: 18px 8px;
+}
+QFrame#WelcomeCard {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+        stop:0 #ffffff, stop:1 #f7faff);
+    border: 1px solid #e3e9f4;
+    border-radius: 18px;
+}
+QLabel#Crumb { color: #9aa3b2; font-size: 10px; font-weight: 600; }
+QLabel#ComposerHint { color: #9aa3b2; font-size: 10px; padding: 0 4px; }
+QPushButton#Suggestion {
+    background: #f6f8fc;
+    border: 1px solid #e4eaf4;
+    border-radius: 14px;
+    color: #4b5563;
+    font-size: 11px;
+    padding: 6px 12px;
+}
+QPushButton#Suggestion:hover { background: #eaf1ff; border-color: #cdddf8; color: #1d4ed8; }
 
 QLabel#AppTitle { font-size: 18px; font-weight: 700; color: #111827; }
 QLabel#AppSubtitle { color: #8a94a6; font-size: 11px; }
@@ -230,13 +288,13 @@ QTextEdit#AgentTask:focus { border: 1px solid #2563eb; }
 
 QFrame#Composer {
     background: #ffffff;
-    border: 1px solid #dfe4ec;
-    border-radius: 14px;
+    border: 1px solid #dbe3ef;
+    border-radius: 18px;
 }
 QTextEdit#ComposerEdit {
     background: transparent;
     border: none;
-    padding: 2px;
+    padding: 4px 5px;
     font-size: 13px;
     selection-background-color: #bfdbfe;
 }

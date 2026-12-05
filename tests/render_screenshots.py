@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPixmap  # noqa: E402
+from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from core.config import Config  # noqa: E402
@@ -120,7 +121,7 @@ def render_notes(store: Store, config: Config, path: Path) -> None:
     )
     window = _new_window(store, config)
     window.show_notes(first)
-    QApplication.instance().processEvents()
+    QTest.qWait(300)
     window.grab().save(str(path))
     window.hide()
     window.deleteLater()
@@ -132,7 +133,7 @@ def render_memory(store: Store, config: Config, path: Path) -> None:
     store.add_memory("递归树按层展开、逐层求和后猜界，再用代入法验证", "知识点,算法")
     window = _new_window(store, config)
     window.show_memory()
-    QApplication.instance().processEvents()
+    QTest.qWait(300)
     window.grab().save(str(path))
     window.hide()
     window.deleteLater()

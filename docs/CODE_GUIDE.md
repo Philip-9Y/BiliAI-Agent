@@ -308,6 +308,13 @@ for step in range(8):
 `ConversationAgent.delta` → `MainWindow.agent_delta` → 纯文本逐段追加；  
 `finished` 后用 `render_answer` 渲染 Markdown/公式。
 
+### 导航与页面过渡
+
+`MainWindow._build_nav_rail()` 创建左侧导航；`_switch_page()` 负责页面切换、active 同步和 170ms 淡入。
+淡入在 260ms 内未完成会自动清除 `QGraphicsOpacityEffect`，避免白屏。
+
+`_build_welcome()` 是欢迎卡片；`_apply_suggestion()` 把快捷提示填入输入框。
+
 ### 运行状态
 
 `ConversationAgent._status` 把以下步骤写入 `steps` 和消息 meta：
