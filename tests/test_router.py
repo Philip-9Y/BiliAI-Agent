@@ -70,6 +70,11 @@ class ModelRouterTest(unittest.TestCase):
         self.assertIs(client, self.cloud)
         self.assertFalse(self._router().is_simple("我爱你"))
 
+    def test_emotional_expression_overrides_manual_cloud(self) -> None:
+        self.config.data["model_mode"] = "cloud"
+        _client, route = self._router().choose("我爱你", has_image=False)
+        self.assertEqual(route, "cloud:emotional")
+
     def test_manual_cloud_mode(self) -> None:
         self.config.data["model_mode"] = "cloud"
         client, route = self._router().choose("什么是递归？", has_image=False)

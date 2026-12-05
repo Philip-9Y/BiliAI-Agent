@@ -338,7 +338,7 @@
 
 ### 对应源码/工具
 
-- `tests/`：74 项测试；
+- `tests/`：75 项测试；
 - `data/app.log`：日志；
 - `.gitignore`：排除 config/data；
 - `README.md`：使用文档；

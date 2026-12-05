@@ -346,7 +346,7 @@ Study-AI/
 ## 测试
 
 ```powershell
-# 74 项单元 + 交互流程测试（离屏，不弹窗）
+# 75 项单元 + 交互流程测试（离屏，不弹窗）
 python -m unittest discover -s tests -t . -v
 
 # 真实 API 连通性（发合成图，产生极少量 token 费用）
