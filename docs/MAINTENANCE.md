@@ -12,7 +12,7 @@
 | 项目 | 状态 |
 | --- | --- |
 | 源码 | `main` 分支，最新提交见 `git log -1` |
-| 测试 | 73 项 unittest |
+| 测试 | 74 项 unittest |
 | 静态检查 | `pyflakes` 无输出；`vulture 80%` 无输出 |
 | 源码 App | 正常运行，浏览器桥 `127.0.0.1:8765` |
 | 安装包 | `dist/Study-AI-Setup.exe`（见第 7 节） |
@@ -79,7 +79,7 @@ Get-CimInstance Win32_Process |
 
 1. 改代码；
 2. 补/改测试；
-3. 跑 73 项测试；
+3. 跑 74 项测试；
 4. 跑 `pyflakes`、`vulture`；
 5. 重启源码 App 做一次手工冒烟：
    - 截图提问

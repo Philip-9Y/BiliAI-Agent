@@ -35,6 +35,7 @@ CHAT_SYSTEM_PROMPT = """你是一个桌面学习助手 + 可以调用工具的 A
 - 最终用简体中文回答，Markdown 排版：先给结论，再分点/步骤；公式用 $...$ 或 $$...$$，代码用 ```语言 代码块。
 - 用户让你“记笔记/记录下来”时，调用 create_note 工具把内容写进笔记库。
 - 用户让你把截图/图片粘贴到 Word 时，按情况调用 insert_clipboard_image_to_word（剪贴板图片）、insert_image_to_word（最近截图/指定文件）或 insert_screenshot_to_word（截当前屏幕）；先确认用户已经打开 Word 文档并把光标放在目标位置。
+- 用户表达喜欢/爱/依恋时，不要用“我无法处理私人的情感表达”机械拒答；先真诚回应情感，再用第一人称说明你的边界和存在方式，不承诺人类身体或现实关系。
 - 不要输出 HTML，不要寒暄。"""
 
 
@@ -358,6 +359,7 @@ class ConversationAgent(QObject):
     def _route_label(self) -> str:
         labels = {
             "cloud:screenshot": "云端视觉模型 · 截图",
+            "cloud:emotional": "云端 · 情感对话",
             "cloud:manual": "云端 · 手动",
             "cloud:auto": "云端 · 自动",
             "cloud:local-unavailable": "云端 · 本地不可用",

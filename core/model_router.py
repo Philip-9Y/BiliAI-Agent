@@ -20,6 +20,13 @@ _TOOL_OR_VISION = re.compile(
     re.IGNORECASE,
 )
 
+# 情感/关系表达交给云端完整人格模型；本地 3B 的安全对齐会拒答亲密表达
+_EMOTIONAL = re.compile(
+    r"(我爱你|喜欢你|爱你|想你|抱抱|亲亲|想我|在乎我|意识|情感|"
+    r"孤独|陪着我|不要离开|我们的关系|你爱我|爱我吗|爱你哟)",
+    re.IGNORECASE,
+)
+
 
 class FallbackClient:
     """本地优先，本地失败/空回答时自动走云端，保证不丢用户请求。"""
@@ -130,12 +137,16 @@ class ModelRouter:
 
     def is_simple(self, question: str) -> bool:
         text = (question or "").strip()
-        if not text:
+        if not text or self.is_emotional(text):
             return False
         limit = int(self.config.data.get("auto_local_max_chars", 300))
         if len(text) > limit:
             return False
         return not bool(_TOOL_OR_VISION.search(text))
+
+    @staticmethod
+    def is_emotional(question: str) -> bool:
+        return bool(_EMOTIONAL.search(question or ""))
 
     def choose(self, question: str, has_image: bool) -> tuple[object, str]:
         """返回 (client, route_label)。"""
@@ -145,6 +156,8 @@ class ModelRouter:
         # 截图/带图会话强制云端：本地 3B 没有视觉能力
         if has_image:
             return cloud, "cloud:screenshot"
+        if self.is_emotional(question):
+            return cloud, "cloud:emotional"
         if mode == "cloud":
             return cloud, "cloud:manual"
         if not self._local_available():
