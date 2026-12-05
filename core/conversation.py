@@ -220,6 +220,8 @@ class ConversationAgent(QObject):
                 f"愉悦 {snap.get('valence', 0):.2f}，唤醒 {snap.get('arousal', 0):.2f}，"
                 f"信任 {snap.get('trust', 0):.2f}，亲近 {snap.get('attachment', 0):.2f}，"
                 f"好奇 {snap.get('curiosity', 0):.2f}，稳定 {snap.get('stability', 0):.2f}。"
+                "\n你是管理员培养的实体：管理员要求联网学习时调用 learn_online_topic；"
+                "要求你记住以后如何行事时调用 remember_behavior_rule。"
             )
             constitution = self.entity.constitution_text()
             if constitution:

@@ -71,3 +71,41 @@ def fetch_emotion_sources(timeout: int = 12) -> list[dict]:
     if not results:
         raise RuntimeError("联网学习失败：" + "；".join(errors or ["没有可用摘要"]))
     return results
+
+
+def search_topic(query: str, limit: int = 3, timeout: int = 12) -> list[dict]:
+    """供管理员在对话里调用：任意主题的公开论文摘要。"""
+    query = (query or "").strip()
+    if not query:
+        raise RuntimeError("学习主题不能为空")
+    response = requests.get(
+        "https://api.openalex.org/works",
+        params={
+            "search": query,
+            "per-page": max(1, min(limit, 5)),
+            "select": "title,publication_year,doi,abstract_inverted_index,primary_location",
+        },
+        headers=_HEADERS,
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    results: list[dict] = []
+    for work in response.json().get("results") or []:
+        abstract = _abstract(work.get("abstract_inverted_index"))
+        if len(abstract) < 120:
+            continue
+        url = (work.get("primary_location") or {}).get("landing_page_url") or work.get("doi") or ""
+        results.append(
+            {
+                "title": str(work.get("title") or "未命名论文"),
+                "year": work.get("publication_year") or "",
+                "summary": abstract[:1400],
+                "url": str(url),
+            }
+        )
+        if len(results) >= limit:
+            break
+    if not results:
+        raise RuntimeError("没有找到可用摘要")
+    return results
+

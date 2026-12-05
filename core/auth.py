@@ -156,6 +156,19 @@ class AuthService:
             if cursor.rowcount == 0:
                 raise AuthError("用户不存在")
 
+    def set_password(self, username: str, password: str) -> None:
+        if len(password or "") < 6:
+            raise AuthError("密码至少 6 位")
+        salt = secrets.token_bytes(16)
+        with self._lock:
+            cursor = self._conn.execute(
+                "UPDATE users SET password_hash = ? WHERE username = ?",
+                (_hash_password(password, salt), username),
+            )
+            self._conn.commit()
+            if cursor.rowcount == 0:
+                raise AuthError("用户不存在")
+
     def list_users(self) -> list[dict]:
         with self._lock:
             rows = self._conn.execute(
@@ -194,3 +207,29 @@ def prepare_user_data(target_dir: Path, legacy_dir: Path) -> None:
     notes = target_dir / "notes.jsonl"
     if not notes.exists() and (legacy_dir / "notes.jsonl").exists():
         shutil.copy2(legacy_dir / "notes.jsonl", notes)
+
+
+def user_stats(base_dir: Path, user_id: str) -> dict:
+    """管理员总览用：只返回数量，不读取密码或消息内容。"""
+    db = Path(base_dir) / "users" / user_id / "bili_ask.db"
+    if not db.exists():
+        return {"sessions": 0, "notes": 0, "memories": 0, "has_data": False}
+    try:
+        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            def count(table: str) -> int:
+                try:
+                    return int(conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+                except sqlite3.Error:
+                    return 0
+
+            return {
+                "sessions": count("sessions"),
+                "notes": count("notes"),
+                "memories": count("memories"),
+                "has_data": True,
+            }
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return {"sessions": 0, "notes": 0, "memories": 0, "has_data": False}

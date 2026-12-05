@@ -21,6 +21,7 @@ def main() -> int:
     group.add_argument("--promote", action="store_true", help="提升为管理员")
     group.add_argument("--demote", action="store_true", help="降为普通用户")
     group.add_argument("--create-admin", action="store_true", help="创建独立管理员账号")
+    group.add_argument("--reset-password", action="store_true", help="重置指定账号密码")
     group.add_argument("--list", action="store_true", help="列出本机账号")
     args = parser.parse_args()
 
@@ -41,6 +42,14 @@ def main() -> int:
             auth.register(args.username, password)
             auth.set_role(args.username, "admin")
             print(f"已创建管理员：{args.username}")
+            return 0
+        if args.reset_password:
+            password = getpass.getpass("新密码（至少 6 位）: ")
+            if password != getpass.getpass("再次输入: "):
+                print("两次密码不一致")
+                return 2
+            auth.set_password(args.username, password)
+            print(f"已重置密码：{args.username}")
             return 0
         if args.promote:
             auth.set_role(args.username, "admin")

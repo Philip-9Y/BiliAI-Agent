@@ -15,6 +15,8 @@ READ_ONLY_TOOLS = {
     "list_notes",
     "get_word_status",
     "extract_bvid",
+    "learn_online_topic",
+    "remember_behavior_rule",
 }
 
 MODES = {

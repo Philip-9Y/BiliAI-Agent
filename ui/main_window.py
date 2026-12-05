@@ -148,6 +148,7 @@ class MainWindow(QWidget):
         entity_state: EntityState | None = None,
         permission_policy: PermissionPolicy | None = None,
         is_admin: bool = False,
+        accounts: list[dict] | None = None,
     ) -> None:
         super().__init__(parent)
         self.store = store
@@ -155,6 +156,7 @@ class MainWindow(QWidget):
         self.entity_state = entity_state or EntityState(store.data_dir)
         self.permission_policy = permission_policy or PermissionPolicy(store.data_dir)
         self.is_admin = bool(is_admin)
+        self.accounts = list(accounts or [])
         self._active_sid = ""
         self._running_sid = ""
         self._live_bubble: dict | None = None
@@ -382,7 +384,7 @@ class MainWindow(QWidget):
         self.stack.addWidget(self.profile_pane)
         if self.is_admin:
             self.cultivation_pane = CultivationPane(
-                self.store, self.entity_state, self.permission_policy
+                self.store, self.entity_state, self.permission_policy, self.accounts
             )
             cultivation_scroll = QScrollArea()
             cultivation_scroll.setWidgetResizable(True)

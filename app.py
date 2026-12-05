@@ -19,7 +19,8 @@ from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QDialog, QMenu, QSystemTrayIcon
 
-from core.auth import AuthService, prepare_user_data, user_data_dir
+from core.auth import AuthService, prepare_user_data, user_data_dir, user_stats
+from core.admin_tools import register_admin_tools
 from core.bridge import BrowserBridge
 from core.config import APP_DIR, DATA_DIR, Config, set_active_data_dir
 from core.context import ContextWatcher
@@ -142,6 +143,11 @@ def main() -> int:
             return 0
         user = login.user
         profile_count = auth.count_users()
+        is_admin = str(user.get("role") or "user") == "admin"
+        accounts = auth.list_users() if is_admin else []
+        if is_admin:
+            for account in accounts:
+                account["stats"] = user_stats(DATA_DIR, str(account["id"]))
     finally:
         auth.close()
 
@@ -167,6 +173,8 @@ def main() -> int:
     entity = EntityState(user_dir)
     permission_policy = PermissionPolicy(user_dir)
     is_admin = str(user.get("role") or "user") == "admin"
+    if is_admin:
+        register_admin_tools(registry, store, entity)
     agent = ConversationAgent(
         store,
         config,
@@ -181,6 +189,7 @@ def main() -> int:
         entity_state=entity,
         permission_policy=permission_policy,
         is_admin=is_admin,
+        accounts=accounts,
     )
     main_window.set_account(user, profile_count)
     controller = Controller(

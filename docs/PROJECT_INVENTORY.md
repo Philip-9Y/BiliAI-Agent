@@ -94,6 +94,8 @@ Study-AI/
 | `core/entity.py` | ZERO 情感状态与摘要 |
 | `core/permissions.py` | 权限模式与工具白名单 |
 | `core/emotion_learning.py` | OpenAlex 情感论文学习 |
+| `core/admin_tools.py` | 管理员对话学习/宪法工具 |
+| `scripts/admin_switch.py` | 管理员角色/密码 CLI |
 | `auth.py` | 账号表、PBKDF2 密码哈希、用户数据目录 |
 | `main_window.py` | **主窗口**：无边框黑白标题栏、会话列表、对话流、输入框、页面切换 |
 | `notes_pane.py` | 笔记页：列表 + 编辑器 + Markdown/公式预览 + 自动保存 + 导出 |

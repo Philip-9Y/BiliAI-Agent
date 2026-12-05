@@ -315,6 +315,8 @@ for step in range(8):
 `core/emotion_learning.py`：OpenAlex 固定主题学习（不可信网页只作资料）。  
 `ui/cultivation_pane.py`：情感面板、权限按钮、摘要、联网学习。  
 `scripts/admin_switch.py`：管理员创建/提升/降级 CLI。
+`core/admin_tools.py`：管理员对话工具 `learn_online_topic` / `remember_behavior_rule`。
+账号总览使用 `AuthService.list_users()` + `user_stats()`，不读取密码。
 
 ### 个人主页
 

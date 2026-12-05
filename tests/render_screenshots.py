@@ -164,6 +164,10 @@ def render_cultivation(store: Store, config: Config, path: Path) -> None:
         entity_state=entity,
         permission_policy=policy,
         is_admin=True,
+        accounts=[
+            {"id": "u1", "username": "yzc", "role": "admin", "stats": {"sessions": 12, "notes": 5, "memories": 8}},
+            {"id": "u2", "username": "philip", "role": "user", "stats": {"sessions": 3, "notes": 1, "memories": 2}},
+        ],
     )
     window.setAttribute(Qt.WA_DontShowOnScreen, True)
     window.resize(1240, 820)

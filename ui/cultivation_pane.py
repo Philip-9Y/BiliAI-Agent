@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QThread, Qt, Signal
+from PySide6.QtCore import QThread, Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QButtonGroup,
     QFrame,
@@ -40,12 +41,14 @@ class CultivationPane(QWidget):
         store: Store,
         entity: EntityState,
         policy: PermissionPolicy,
+        accounts: list[dict] | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self.store = store
         self.entity = entity
         self.policy = policy
+        self.accounts = list(accounts or [])
         self._worker: LearningWorker | None = None
         self._summary = ""
         self._build_ui()
@@ -165,6 +168,31 @@ class CultivationPane(QWidget):
         constitution_layout.addWidget(self.constitution_status)
         layout.addWidget(constitution)
 
+        accounts_card = QFrame()
+        accounts_card.setObjectName("CultivationCard")
+        accounts_layout = QVBoxLayout(accounts_card)
+        accounts_layout.setContentsMargins(18, 14, 18, 14)
+        accounts_layout.setSpacing(7)
+        accounts_header = QHBoxLayout()
+        accounts_title = QLabel("本机账号总览")
+        accounts_title.setObjectName("SectionTitle")
+        open_account = QPushButton("打开选中账号数据")
+        open_account.clicked.connect(self._open_account_data)
+        accounts_header.addWidget(accounts_title)
+        accounts_header.addStretch(1)
+        accounts_header.addWidget(open_account)
+        password_note = QLabel("密码只显示“已设置”：系统仅保存哈希，管理员可重置但不能查看明文。")
+        password_note.setObjectName("Muted")
+        password_note.setWordWrap(True)
+        self.account_list = QListWidget()
+        self.account_list.setObjectName("AccountList")
+        self.account_list.setMinimumHeight(100)
+        accounts_layout.addLayout(accounts_header)
+        accounts_layout.addWidget(password_note)
+        accounts_layout.addWidget(self.account_list)
+        layout.addWidget(accounts_card)
+        self._refresh_accounts()
+
         summary_card = QFrame()
         summary_card.setObjectName("CultivationCard")
         summary_layout = QVBoxLayout(summary_card)
@@ -235,6 +263,33 @@ class CultivationPane(QWidget):
         self.constitution_status.setText(
             ("最近写入：" + constitution.splitlines()[-1]) if constitution else "尚未写入人格宪法。"
         )
+        self._refresh_accounts()
+
+    def _refresh_accounts(self) -> None:
+        self.account_list.clear()
+        for account in self.accounts:
+            stats = account.get("stats") or {}
+            line = (
+                f"{account.get('username')}  ·  {account.get('role', 'user')}  ·  "
+                f"对话 {stats.get('sessions', 0)} / 笔记 {stats.get('notes', 0)} / "
+                f"记忆 {stats.get('memories', 0)}  ·  密码：已设置"
+            )
+            item = QListWidgetItem(line)
+            item.setData(Qt.UserRole, str(account.get("id") or ""))
+            self.account_list.addItem(item)
+        if not self.accounts:
+            self.account_list.addItem("没有可显示的账号。")
+
+    def _open_account_data(self) -> None:
+        item = self.account_list.currentItem()
+        if item is None:
+            return
+        user_id = str(item.data(Qt.UserRole) or "")
+        if not user_id:
+            return
+        path = self.store.data_dir.parent / user_id
+        path.mkdir(parents=True, exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
     def _add_constitution(self) -> None:
         text = self.constitution_input.text().strip()

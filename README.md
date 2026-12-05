@@ -63,6 +63,9 @@ data/users/<user_id>/       该账号的聊天、截图、笔记、记忆
 - 权限按钮：仅观察 / 只建议 / 单次批准 / 本会话托管 / 完全信任（仅明确指令）
 - 精简摘要：从最近对话提取，可手动存入长期记忆
 - 联网情感学习：从 OpenAlex 学术索引读取固定主题摘要，必须管理员选中采纳
+- 管理员可以在普通对话里直接说“以后更主动，少用敬语”或“去学习某个主题”，ZERO 会写入人格宪法 / 调用联网学习工具
+- 账号总览显示所有账号的角色、对话/笔记/记忆数量、数据目录
+- **密码不可查看**：系统只保存哈希；管理员可通过 CLI 重置密码
 - 权限策略会在 Agent 执行工具前检查；默认仅观察
 
 ### 创建管理员 yzc
@@ -90,6 +93,7 @@ python scripts\admin_switch.py yzc --promote
 python scripts\admin_switch.py <用户名> --promote
 python scripts\admin_switch.py <用户名> --demote
 python scripts\admin_switch.py --list
+python scripts\admin_switch.py <用户名> --reset-password
 ```
 
 ## 对话即 Agent

@@ -286,6 +286,15 @@ QListWidget#LearningList {
     border-radius: 10px;
     outline: none;
 }
+QListWidget#AccountList {
+    background: #fafaf7;
+    border: 1px solid #e7e7e0;
+    border-radius: 10px;
+    outline: none;
+    font-size: 11px;
+}
+QListWidget#AccountList::item { padding: 7px; border-bottom: 1px solid #eeeeE8; }
+QListWidget#AccountList::item:selected { background: #f0f0ea; color: #111111; }
 QListWidget#LearningList::item { padding: 7px; border-bottom: 1px solid #eeeeE8; }
 QListWidget#LearningList::item:selected { background: #f0f0ea; color: #111111; }
 QLabel#DataPath {
