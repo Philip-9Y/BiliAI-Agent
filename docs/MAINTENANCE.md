@@ -1,7 +1,7 @@
 # Study-AI 维护与收尾手册
 
 > 用途：每次改完功能后，用这份清单确认“能跑、能测、能交付、文档没漏”。
-> 最后更新：2026-11-26
+> 最后更新：2026-12-05
 
 > GitHub 仓库名：`BiliAI-Agent`；本地目录/EXE 仍为 `Study-AI`（兼容旧路径）。
 
@@ -48,7 +48,7 @@ Invoke-RestMethod http://127.0.0.1:8765/health
 
 期望：
 
-- 测试 73 项 OK
+- 测试 75 项 OK
 - `selfcheck.json` 的 `ok=true`
 - 热键被占用只算 warning
 - 浏览器桥返回 `ok=true`
@@ -159,13 +159,25 @@ powershell -ExecutionPolicy Bypass -File scripts/sign_windows.ps1 `
 ```text
 安装包：dist/Study-AI-Setup.exe
 大小：303.7 MB
-SHA256：91D0A738EF185FBEA125C6867B322985684A25E0416399FD0E04357CD3950D9B
+SHA256：3017A2FBB654F694112CB9D13D46DAB15CFA365985416424653376DFBFB4D89C
 签名状态：开发自签名（不受 Windows 信任）
 ```
 
 > 自签名只验证流程，不消除 SmartScreen。正式分发必须用受信任 OV/EV 证书。
 
 ---
+
+## 7.1 账号与管理员（2026-12-05）
+
+- 本机账号：`data/auth.db`，密码只存 PBKDF2-SHA256 哈希
+- 每个账号数据：`data/users/<id>/`
+- 管理员：`yzc`
+- 普通账号：`philip`
+- 管理员通过 `scripts/admin_switch.py` 创建/提升/重置密码
+- 培养舱：管理员可见「培养」，普通账号不可见
+- 权限默认「仅观察」，工具执行前检查
+- 联网学习：OpenAlex 固定主题，管理员采纳后写入记忆
+- **密码不可查看**，只能重置；不要修改成可逆存储
 
 ## 8. 当前已知限制
 
