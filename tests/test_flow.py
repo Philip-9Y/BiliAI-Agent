@@ -17,7 +17,7 @@ from PIL import Image  # noqa: E402
 from PySide6.QtCore import QRect  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-import core.controller as controller_module  # noqa: E402
+import core.controller_capture as controller_module  # noqa: E402
 from core.config import Config  # noqa: E402
 from core.context import ScreenContext  # noqa: E402
 from core.controller import Controller  # noqa: E402
