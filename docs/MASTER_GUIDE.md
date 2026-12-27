@@ -67,6 +67,9 @@ Study-AI/
 | `emotion_learning.py` | OpenAlex 情感/主题学习 | 联网学习 | ★★ |
 | `admin_tools.py` | 管理员对话工具 | 培养 | ★★★ |
 | `services/workspace_data.py` | UI 数据服务边界 | 界面数据 | ★★★ |
+| `agent/prompt_builder.py` | 提示词/历史/记忆组装 | Agent | ★★★ |
+| `agent/model_gateway.py` | 本地/云端路由与显示 | Agent | ★★★ |
+| `agent/tool_executor.py` | 权限/确认/执行工具 | Agent | ★★★ |
 | `hotkey.py` | `HotkeyManager` 线程、Win32 热键 | 全局热键 | ★★ |
 | `llm.py` | `DeepSeekClient`、`chat_with_tools`、`stream_chat`、图片编码 | LLM 客户端 | ★★★ |
 | `memory.py` | `MemoryManager`：检索、注入、整理、合并 | 长期记忆 | ★★ |

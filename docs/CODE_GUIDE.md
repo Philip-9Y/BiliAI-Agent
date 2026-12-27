@@ -202,6 +202,13 @@ for step in range(8):
 - `list_models` 给设置页；
 - 忽略 tools（本地简单问答不执行工具）。
 
+### Agent 组件（Phase 3）
+
+- `core/agent/prompt_builder.py`：`PromptBuilder.build()`；组装系统提示、人格宪法、记忆、摘要、截图。
+- `core/agent/model_gateway.py`：`ModelGateway.choose_client()` / `stream_allowed()` / `route_label()`。
+- `core/agent/tool_executor.py`：`ToolExecutor.execute()`；权限门禁、危险确认、工具调用。
+- `core/conversation.py`：`ConversationAgent` 负责编排，保留 `_build_messages` 兼容入口。
+
 ### `core/llm.py`
 
 `DeepSeekClient`：

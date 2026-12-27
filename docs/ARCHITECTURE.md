@@ -94,7 +94,7 @@ Study-AI/
 │   ├── plugins_dialog.py      # 插件管理
 │   ├── utils.py               # 时间格式、文本截断、Pixmap 转换
 ├── plugins/study_notes/       # 内置示例插件
-├── tests/                     # 78 项单元 + 流程测试
+├── tests/                     # 82 项单元 + 流程测试
 ├── assets/                    # 图标、截图
 ├── data/                      # 运行时数据（gitignore）
 ├── config.json                # 配置（gitignore，含 API Key）
@@ -616,4 +616,18 @@ data/users/<user_id>/permissions.json   权限模式
 - `core/controller.py`：不再在文件顶部 import 任何 `ui.*`；通过构造参数 `ui_adapter` 接收交互适配器。
 - `bootstrap/application.py`：给 Controller 注入 `ControllerUI`。
 - 架构约束：core 不 import ui（测试/自动化可提供假 UI）。
+
+## 2026-12 Phase 3：Agent 组件化
+
+ConversationAgent 保留为门面，内部拆为：
+
+- `core/agent/prompt_builder.py`：system prompt、人格宪法、历史摘要、记忆注入、图片编码；返回 PromptBundle。
+- `core/agent/model_gateway.py`：本地/云端路由、回退、流式资格、路由显示文案。
+- `core/agent/tool_executor.py`：参数解析、权限门禁、危险确认、工具调用、ToolOutcome。
+- `core/conversation.py`：只剩会话运行循环、续写/空响应重试、信号和结果持久化。
+
+测试：
+
+- `tests/test_agent_components.py`：提示词构造、权限拒绝、确认拒绝、路由文案。
+- 既有 `_build_messages`、工具循环行为保持不变。
 

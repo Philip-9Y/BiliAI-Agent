@@ -118,6 +118,14 @@ Study-AI/
 | `core/services/workspace_data.py` | UI 读取会话/笔记/记忆/统计的数据服务 |
 | `ui/controller_ui.py` | Controller 的截图遮罩/提问/确认/设置适配器 |
 
+## 3.3 core/agent/：Agent 内部组件
+
+| 文件 | 作用 |
+| --- | --- |
+| `core/agent/prompt_builder.py` | prompt、人格、记忆、历史摘要、截图 |
+| `core/agent/model_gateway.py` | 本地/云端路由与路由文案 |
+| `core/agent/tool_executor.py` | 参数解析、权限、确认、工具调用 |
+
 ## 3.1 bootstrap/
 
 | 文件 | 作用 |
