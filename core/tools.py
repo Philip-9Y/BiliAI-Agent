@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from core.config import get_data_dir
+from core.config import DATA_DIR
 from core.context import ContextWatcher, parse_bvid
 
 
@@ -103,8 +103,11 @@ def _json(data: Any) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2)
 
 
-def build_default_registry(watcher: ContextWatcher | None = None, store=None) -> ToolRegistry:
+def build_default_registry(
+    watcher: ContextWatcher | None = None, store=None, data_dir=None
+) -> ToolRegistry:
     registry = ToolRegistry()
+    data_root = Path(data_dir) if data_dir else (store.data_dir if store else DATA_DIR)
 
     def get_time() -> str:
         """获取当前日期和时间。"""
@@ -170,7 +173,7 @@ def build_default_registry(watcher: ContextWatcher | None = None, store=None) ->
         if store is not None:
             note_id = store.add_note(title or "学习笔记", content, tags or "agent")
             return f"笔记已保存（id={note_id}）：{title or '学习笔记'}"
-        notes_dir = get_data_dir() / "notes"
+        notes_dir = data_root / "notes"
         notes_dir.mkdir(parents=True, exist_ok=True)
         path = notes_dir / "agent-notes.md"
         with path.open("a", encoding="utf-8") as handle:
@@ -192,19 +195,19 @@ def build_default_registry(watcher: ContextWatcher | None = None, store=None) ->
         """把图片插入当前 Word 文档光标处；不传路径则用最近一次截图。"""
         from core.word import insert_image_to_word as _insert
 
-        return _insert(image_path, caption, center)
+        return _insert(image_path, caption, center, data_dir=data_root)
 
     def insert_screenshot_to_word(caption: str = "") -> str:
         """截取当前屏幕并插入 Word 光标处。"""
         from core.word import insert_screenshot_to_word as _insert
 
-        return _insert(caption)
+        return _insert(caption, data_dir=data_root)
 
     def insert_clipboard_image_to_word(caption: str = "") -> str:
         """把剪贴板里的图片插入 Word 光标处。"""
         from core.word import insert_clipboard_image_to_word as _insert
 
-        return _insert(caption)
+        return _insert(caption, data_dir=data_root)
 
     def insert_text_to_word(text: str) -> str:
         """把一段文字插入当前 Word 文档光标处。"""

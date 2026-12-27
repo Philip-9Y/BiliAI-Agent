@@ -329,11 +329,17 @@ for step in range(8):
 `ui/profile_pane.py` 显示当前账号、创建时间、对话/笔记/记忆统计，并提供切换账号、创建账号、打开数据目录。
 切换/创建通过 `MainWindow` 信号回到 `app.py`，由 `restart_for_login(register)` 重启到登录/注册界面。
 
+### 启动装配与 Workspace
+
+- `bootstrap/application.py`：`create_runtime(config, workspace, user, accounts)` 负责创建 Store/Tools/Plugins/Agent/MainWindow/Controller。
+- `core/workspace.py`：当前账号的显式数据目录（`user_id/username/role/data_dir`）。
+- `app.py`：只负责登录、托盘、热键、单实例和生命周期；不再自己组装核心组件。
+
 ### 账号与数据隔离
 
 `core/auth.py`：SQLite 账号表、PBKDF2 密码哈希、`user_data_dir()` 和 `prepare_user_data()`。  
 `ui/login_dialog.py`：登录/注册界面。  
-`app.main()` 先登录，再把 `config.get_data_dir()` 切到当前账号目录，之后才创建 `Store`。
+`app.main()` 先登录，创建 `Workspace`，再调用 `bootstrap.application.create_runtime()`；数据目录通过 Workspace 显式注入，不再使用全局活动目录。
 
 ### 导航与页面过渡
 

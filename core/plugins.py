@@ -17,7 +17,7 @@ from core.sandbox import PluginSandbox
 from core.tools import ToolRegistry, ToolSpec
 
 BUILTIN_DIR = APP_DIR / "plugins"
-USER_DIR = DATA_DIR / "plugins"
+USER_DIR = DATA_DIR / "plugins"  # legacy default; PluginManager(data_dir=...) overrides per account
 
 
 @dataclass
@@ -48,12 +48,13 @@ class _RegistryProxy:
 
 
 class PluginManager:
-    def __init__(self, config: Config, registry: ToolRegistry) -> None:
+    def __init__(self, config: Config, registry: ToolRegistry, data_dir=None) -> None:
         self.config = config
         self.registry = registry
+        self.user_dir = (Path(data_dir) / "plugins") if data_dir else USER_DIR
         self.plugins: dict[str, PluginInfo] = {}
         BUILTIN_DIR.mkdir(parents=True, exist_ok=True)
-        USER_DIR.mkdir(parents=True, exist_ok=True)
+        self.user_dir.mkdir(parents=True, exist_ok=True)
 
     # ------------------------------------------------------------------
     def load_all(self) -> list[PluginInfo]:
@@ -65,7 +66,7 @@ class PluginManager:
                 except Exception:  # noqa: BLE001
                     pass
         self.plugins.clear()
-        for root, builtin in ((BUILTIN_DIR, True), (USER_DIR, False)):
+        for root, builtin in ((BUILTIN_DIR, True), (self.user_dir, False)):
             if not root.exists():
                 continue
             for folder in sorted(root.iterdir()):
@@ -105,7 +106,7 @@ class PluginManager:
             raise ValueError("所选文件夹缺少 plugin.json")
         metadata = self._read_metadata(folder)
         name = metadata["name"]
-        target = USER_DIR / name
+        target = self.user_dir / name
         if target.exists():
             raise ValueError(f"插件 {name} 已存在，请先卸载")
         shutil.copytree(folder, target)
@@ -238,4 +239,4 @@ class PluginManager:
     def open_user_dir(self) -> None:
         import os
 
-        os.startfile(str(USER_DIR))  # type: ignore[attr-defined]
+        os.startfile(str(self.user_dir))  # type: ignore[attr-defined]

@@ -388,7 +388,7 @@ Study-AI/
 ## 开发、测试与构建
 
 ```powershell
-# 75 项单元 + 交互流程测试（离屏）
+# 77 项单元 + 交互流程测试（离屏）
 python -m unittest discover -s tests -t . -v
 
 # 静态检查

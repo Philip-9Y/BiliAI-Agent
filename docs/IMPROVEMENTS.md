@@ -1,8 +1,27 @@
 # Study-AI 改进清单（用户版 + 开发版）
 
+### 0. Phase 1：Workspace + 启动装配
+
+**场景**：账号目录是全局变量，工具、Word、插件、遥测都隐式依赖“当前账号”，启动代码也堆在 `app.py`。
+
+**现在**：
+
+- 新增 `core/workspace.py`：显式保存 user_id / username / role / data_dir
+- 新增 `bootstrap/application.py`：统一创建当前账号的 Store/Tools/Plugins/Agent/MainWindow/Controller
+- `app.py` 只负责登录、托盘、热键、单实例、生命周期
+- 删除 `_ACTIVE_DATA_DIR` / `set_active_data_dir()` / `get_data_dir()`
+- 工具、Word、Telemetry、PluginManager 改为接收当前账号目录
+- 新加 `tests/test_workspace.py` 验证账号目录和插件隔离
+
+**验证**：77 项测试通过；临时管理员账号 runtime 启动烟测通过。
+
+**限制**：Phase 1 只解决依赖注入/启动装配；UI 仍未完全从 Store 解耦，Agent 还未拆分。
+
+
+
 ## 2026-12-05 收尾
 
-- 75 项测试通过；pyflakes / vulture 通过
+- 77 项测试通过；pyflakes / vulture 通过
 - 安装包重建：303.7 MB，SHA256 `3017A2FB...4D89C`
 - 首启登录/注册；`yzc` 管理员、`philip` 普通账号
 - 培养舱：情感状态、权限按钮、摘要、联网论文学习、账号总览
@@ -109,7 +128,7 @@
 
 **验证**：
 
-- 75 项测试通过
+- 77 项测试通过
 - OpenAlex 联网学习实测成功
 - 权限默认观察，写文件被拒绝
 

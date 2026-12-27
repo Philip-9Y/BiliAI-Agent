@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core.config import get_data_dir
+from core.config import DATA_DIR
 
 
-def _latest_capture() -> Path | None:
-    folder = get_data_dir() / "captures"
+def _capture_root(data_dir=None) -> Path:
+    return (Path(data_dir) if data_dir else DATA_DIR) / "captures"
+
+
+def _latest_capture(data_dir=None) -> Path | None:
+    folder = _capture_root(data_dir)
     if not folder.exists():
         return None
     files = sorted(folder.rglob("*.png"), key=lambda item: item.stat().st_mtime, reverse=True)
@@ -67,9 +71,11 @@ def get_word_status() -> str:
                 pass
 
 
-def insert_image_to_word(image_path: str = "", caption: str = "", center: bool = True) -> str:
+def insert_image_to_word(
+    image_path: str = "", caption: str = "", center: bool = True, data_dir=None
+) -> str:
     """把图片插入当前 Word 文档光标处；不传路径则使用最近一次截图。"""
-    path = Path(image_path).expanduser() if image_path else _latest_capture()
+    path = Path(image_path).expanduser() if image_path else _latest_capture(data_dir)
     if path is None or not Path(path).exists():
         raise RuntimeError("找不到图片，请先截图或提供图片路径")
     path = Path(path).resolve()
@@ -113,21 +119,21 @@ def insert_text_to_word(text: str) -> str:
                 pass
 
 
-def insert_screenshot_to_word(caption: str = "") -> str:
+def insert_screenshot_to_word(caption: str = "", data_dir=None) -> str:
     """截取当前屏幕并插入 Word 当前光标处。"""
     from datetime import datetime
 
     from PIL import ImageGrab
 
     when = datetime.now()
-    folder = get_data_dir() / "captures" / when.strftime("%Y-%m-%d")
+    folder = _capture_root(data_dir) / when.strftime("%Y-%m-%d")
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / (when.strftime("%H%M%S_%f")[:-3] + "_word.png")
     ImageGrab.grab(all_screens=False).save(path, format="PNG")
-    return insert_image_to_word(str(path), caption)
+    return insert_image_to_word(str(path), caption, data_dir=data_dir)
 
 
-def insert_clipboard_image_to_word(caption: str = "") -> str:
+def insert_clipboard_image_to_word(caption: str = "", data_dir=None) -> str:
     """把剪贴板里的图片（或复制的图片文件）插入 Word 当前光标处。"""
     from datetime import datetime
 
@@ -147,8 +153,8 @@ def insert_clipboard_image_to_word(caption: str = "") -> str:
         path = images[0]
     else:
         when = datetime.now()
-        folder = get_data_dir() / "captures" / when.strftime("%Y-%m-%d")
+        folder = _capture_root(data_dir) / when.strftime("%Y-%m-%d")
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / (when.strftime("%H%M%S_%f")[:-3] + "_clipboard.png")
         content.save(path, format="PNG")
-    return insert_image_to_word(str(path), caption)
+    return insert_image_to_word(str(path), caption, data_dir=data_dir)

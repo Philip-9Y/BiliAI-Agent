@@ -111,6 +111,13 @@ Study-AI/
 
 ---
 
+## 3.1 bootstrap/
+
+| 文件 | 作用 |
+| --- | --- |
+| `bootstrap/application.py` | 当前账号运行时装配：Store/Tools/Plugins/Agent/MainWindow/Controller |
+| `core/workspace.py` | 显式 Workspace 数据目录，替代全局活动账号目录 |
+
 ## 4.1 scripts/：构建与管理员
 
 | 文件 | 作用 |

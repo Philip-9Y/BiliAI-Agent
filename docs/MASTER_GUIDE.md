@@ -201,7 +201,7 @@ QApplication
 → Config
 → AuthService + LoginDialog
 → 当前账号 user_dir
-→ set_active_data_dir
+→ Workspace(data_dir) → bootstrap.create_runtime
 → Store
 → ContextWatcher / ToolRegistry
 → PluginManager.load_all()

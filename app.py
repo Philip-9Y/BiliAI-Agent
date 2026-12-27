@@ -19,21 +19,12 @@ from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QDialog, QMenu, QSystemTrayIcon
 
+from bootstrap.application import create_runtime
 from core.auth import AuthService, prepare_user_data, user_data_dir, user_stats
-from core.admin_tools import register_admin_tools
-from core.bridge import BrowserBridge
-from core.config import APP_DIR, DATA_DIR, Config, set_active_data_dir
-from core.context import ContextWatcher
-from core.controller import Controller
-from core.conversation import ConversationAgent
-from core.entity import EntityState
+from core.config import APP_DIR, DATA_DIR, Config
 from core.hotkey import DEFAULT_BINDINGS, HotkeyManager
-from core.memory import MemoryManager
-from core.permissions import PermissionPolicy
-from core.plugins import PluginManager
 from core.store import Store
-from core.tools import build_default_registry
-from ui.main_window import MainWindow
+from core.workspace import Workspace
 from ui.login_dialog import LoginDialog
 from ui.pet_window import PetWindow
 from ui.plugins_dialog import PluginsDialog
@@ -155,46 +146,28 @@ def main() -> int:
     if profile_count == 1:
         # 第一个账号继承旧版 data/ 的聊天、截图和笔记
         prepare_user_data(user_dir, DATA_DIR)
-    set_active_data_dir(user_dir)
+    workspace = Workspace(
+        user_id=str(user["id"]),
+        username=str(user["username"]),
+        role=str(user.get("role") or "user"),
+        data_dir=user_dir,
+    )
     LOGGER.info("登录账号: %s", user["username"])
 
-    # ---------------------------------------------------------- 数据与核心
-    store = Store(user_dir)
-    store.import_legacy_jsonl(user_dir / "notes.jsonl")
-
-    watcher = ContextWatcher()
-    bridge = BrowserBridge(int(config.data.get("bridge_port", 8765)))
-    bridge.start()
-    registry = build_default_registry(watcher, store)
-    plugin_manager = PluginManager(config, registry)
-    plugin_manager.load_all()
-
-    memory = MemoryManager(store, config)
-    entity = EntityState(user_dir)
-    permission_policy = PermissionPolicy(user_dir)
-    is_admin = str(user.get("role") or "user") == "admin"
-    if is_admin:
-        register_admin_tools(registry, store, entity)
-    agent = ConversationAgent(
-        store,
+    # ---------------------------------------------------------- 当前账号运行时
+    runtime = create_runtime(
         config,
-        registry,
-        memory=memory,
-        permission=permission_policy if is_admin else None,
-        entity=entity if is_admin else None,
-    )
-    main_window = MainWindow(
-        store,
-        config,
-        entity_state=entity,
-        permission_policy=permission_policy,
-        is_admin=is_admin,
+        workspace,
+        user,
         accounts=accounts,
+        profile_count=profile_count,
     )
-    main_window.set_account(user, profile_count)
-    controller = Controller(
-        store, config, main_window, agent, context_watcher=watcher, bridge=bridge
-    )
+    main_window = runtime.main_window
+    controller = runtime.controller
+    plugin_manager = runtime.plugin_manager
+    store = runtime.store
+    watcher = runtime.watcher
+    bridge = runtime.bridge
     pet = PetWindow()
 
     pet_position = config.data.get("pet_pos")

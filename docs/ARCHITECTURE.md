@@ -94,7 +94,7 @@ Study-AI/
 │   ├── plugins_dialog.py      # 插件管理
 │   ├── utils.py               # 时间格式、文本截断、Pixmap 转换
 ├── plugins/study_notes/       # 内置示例插件
-├── tests/                     # 75 项单元 + 流程测试
+├── tests/                     # 77 项单元 + 流程测试
 ├── assets/                    # 图标、截图
 ├── data/                      # 运行时数据（gitignore）
 ├── config.json                # 配置（gitignore，含 API Key）
@@ -556,7 +556,8 @@ QApplication
 → LoginDialog（登录/注册）
 → user_dir = data/users/<user_id>/
 → 首账号继承旧 data/（SQLite backup）
-→ set_active_data_dir(user_dir)
+→ Workspace(user_id, username, role, data_dir)
+→ bootstrap.application.create_runtime(...)
 → Store(user_dir)
 → ContextWatcher / BrowserBridge / ToolRegistry
 → PluginManager
@@ -576,7 +577,7 @@ data/users/<user_id>/entity_state.json  情感、宪法、学习来源
 data/users/<user_id>/permissions.json   权限模式
 ```
 
-- `core/config.set_active_data_dir()` 让 Word/笔记/遥测跟着当前账号走。
+- `core/workspace.py` 的 `Workspace` 显式携带当前账号数据目录；由 `bootstrap/application.py` 注入 Store、Tools、Word、Telemetry、PluginManager。
 - 密码不可逆；管理员只能重置，不能查看。
 - API Key/模型仍是设备级 `config.json`，账号共用。
 
