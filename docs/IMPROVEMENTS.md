@@ -1,5 +1,15 @@
 # Study-AI 改进清单（用户版 + 开发版）
 
+### 0.4 Phase 5：Store 与 Controller 收口
+
+- `core/store.py` 拆为 `core/storage/`：schema/base/session/notes/memory，Store 保留兼容门面
+- `core/controller.py` 拆为 CaptureFlow / MemoryFlow / 文字·Agent·设置
+- `main_window.py` 拆分为 main_window / chat_page / shell_widgets（Phase 4）
+- 新增 `docs/FINAL_FRAMEWORK.md` 最终代码与功能框架
+- 80 项测试通过
+
+
+
 ### 0.3 Phase 4：学习页拆分与学习路由
 
 - `main_window.py` 拆分：`main_window.py` 外壳 + `ui/chat_page.py` ChatPageMixin + `ui/shell_widgets.py`

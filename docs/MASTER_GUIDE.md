@@ -64,6 +64,9 @@ Study-AI/
 | `conversation.py` | `ConversationAgent`、`CHAT_SYSTEM_PROMPT`、`_build_messages`、`_run` | Agent 核心 | ★★★ |
 | `auth.py` | AuthService、PBKDF2、角色、用户目录 | 本机账号 | ★★★ |
 | `services/workspace_data.py` | UI 数据服务边界 | 界面数据 | ★★★ |
+| `storage/schema.py` 等 | SQLite 存储方法组 | 数据层 | ★★★ |
+| `controller_capture.py` | 截图流程 | 交互流程 | ★★ |
+| `controller_memory.py` | 记忆整理流程 | 交互流程 | ★★ |
 | `agent/prompt_builder.py` | 提示词/历史/记忆组装 | Agent | ★★★ |
 | `agent/model_gateway.py` | 本地/云端路由与显示 | Agent | ★★★ |
 | `agent/tool_executor.py` | 权限/确认/执行工具 | Agent | ★★★ |

@@ -1,5 +1,8 @@
 # Study-AI 整体代码框架
 
+> **2026-12-27 版本说明**：最终代码/功能结构见 [FINAL_FRAMEWORK.md](FINAL_FRAMEWORK.md)；本文早期内容保留作学习路线，若与本页结构不一致，以 FINAL_FRAMEWORK 与 ARCHITECTURE 为准。
+
+
 > 目标：用 10 分钟建立全局地图，知道每个模块在系统里的位置、依赖方向、数据怎么流动。
 > 更细的线程/数据流见 [ARCHITECTURE.md](ARCHITECTURE.md)，阅读顺序见 [READING_GUIDE.md](READING_GUIDE.md)。
 

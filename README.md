@@ -338,6 +338,7 @@ ISCC.exe scripts\Study-AI.iss
 - [算法与数据结构](docs/ALGORITHMS.md)：路由、检索、LSH、数据服务
 - [改进清单](docs/IMPROVEMENTS.md)：每次改动的场景/作用/验证/限制
 - [维护与收尾手册](docs/MAINTENANCE.md)：测试、构建、发布、已知限制
+- [最终框架（代码 + 功能）](docs/FINAL_FRAMEWORK.md)
 - [整体代码框架](docs/CODE_FRAMEWORK.md)
 - [源码阅读指南](docs/READING_GUIDE.md)
 - [系统学习路线](docs/LEARNING_PATH.md)

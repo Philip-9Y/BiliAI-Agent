@@ -1,5 +1,8 @@
 # 系统学习路线：从“会用 Python”到“能独立做桌面 Agent”
 
+> **2026-12-27 版本说明**：最终代码/功能结构见 [FINAL_FRAMEWORK.md](FINAL_FRAMEWORK.md)；本文早期内容保留作学习路线，若与本页结构不一致，以 FINAL_FRAMEWORK 与 ARCHITECTURE 为准。
+
+
 > 这个项目表面是“B 站学习助手”，本质是 7 层技术的组合：
 > **Python 工程 → Qt 桌面 → HTTP/LLM → Agent/工具调用 → 数据/记忆 → Windows 系统集成 → 软件工程。**
 >

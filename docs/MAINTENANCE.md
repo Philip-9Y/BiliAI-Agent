@@ -1,7 +1,7 @@
 # Study-AI 维护与收尾手册
 
 > 用途：每次改完功能后，用这份清单确认“能跑、能测、能交付、文档没漏”。
-> 最后更新：2026-12-05
+> 最后更新：2026-12-27
 
 > GitHub 仓库名：`BiliAI-Agent`；本地目录/EXE 仍为 `Study-AI`（兼容旧路径）。
 
@@ -159,7 +159,7 @@ powershell -ExecutionPolicy Bypass -File scripts/sign_windows.ps1 `
 ```text
 安装包：dist/Study-AI-Setup.exe
 大小：303.7 MB
-SHA256：3017A2FBB654F694112CB9D13D46DAB15CFA365985416424653376DFBFB4D89C
+SHA256：25CAD570D0B66B2F8512B81AF30E3450C9BC10FFBC5751A0DCF1C9A791611D94
 签名状态：开发自签名（不受 Windows 信任）
 ```
 
@@ -241,4 +241,4 @@ eval/
 - 再查单实例唤醒；
 - 最后查构建/快捷方式路径。
 
-> 2026-12-27：Phase 1–4 源码已变更，安装包仍为 2026-12-05 收尾版；交付安装版前需重新构建并更新校验值。
+

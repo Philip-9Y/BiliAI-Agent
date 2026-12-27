@@ -124,6 +124,18 @@ Study-AI/
 | `core/agent/model_gateway.py` | 本地/云端路由与路由文案 |
 | `core/agent/tool_executor.py` | 参数解析、权限、确认、工具调用 |
 
+## 3.0 storage/ 与 Controller 拆分
+
+| 文件 | 作用 |
+| --- | --- |
+| `core/storage/schema.py` | SQLite schema |
+| `core/storage/base.py` | 连接/迁移/截图 |
+| `core/storage/session.py` | 会话/消息 |
+| `core/storage/notes.py` | 笔记 |
+| `core/storage/memory.py` | 记忆 |
+| `core/controller_capture.py` | 截图提问流程 |
+| `core/controller_memory.py` | 记忆整理/编辑 |
+
 ## 3.1 bootstrap/
 
 | 文件 | 作用 |
@@ -365,3 +377,5 @@ python -c "import sqlite3; c=sqlite3.connect('data/bili_ask.db'); print({t:c.exe
 已移除：`core/entity.py`、`core/permissions.py`、`core/emotion_learning.py`、`core/admin_tools.py`、`ui/cultivation_pane.py`、`tests/test_entity.py`。
 新增：`core/web_learning.py`、`docs/EMOTION_MODEL_TRAINING_PROMPT.md`。
 保留：账号、个人主页、学习对话、工具、笔记、记忆、Word、OpenAlex 通用主题学习。
+
+- `FINAL_FRAMEWORK.md`：最终代码层级与功能框架总图。

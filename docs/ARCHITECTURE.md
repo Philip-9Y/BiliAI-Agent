@@ -619,3 +619,40 @@ ConversationAgent 保留为门面，内部拆为：
 - 学习请求路由：`学习|研究|论文|文献|联网` 被识别为工具任务，走云端模型，让 `learn_online_topic` 能被调用。
 - 通用学习测试：`tests/test_web_learning.py`。
 
+## 2026-12 Phase 5：存储与 Controller 收口
+
+### Store
+
+`core/store.py` 保留 `Store` 兼容门面：
+
+```python
+class Store(StoreBase, SessionMixin, NoteMixin, MemoryMixin)
+```
+
+- `core/storage/schema.py`：SQL schema
+- `core/storage/base.py`：连接、迁移、截图、关闭
+- `core/storage/session.py`：会话/消息
+- `core/storage/notes.py`：笔记
+- `core/storage/memory.py`：记忆
+
+### Controller
+
+`core/controller.py` 只保留文字/Agent/设置/生命周期：
+
+- `core/controller_capture.py`：CaptureFlowMixin
+- `core/controller_memory.py`：MemoryFlowMixin
+- `core/controller.py`：文字发送、Agent 回调、确认、删除、设置
+
+### 当前大文件
+
+```text
+core/tools.py           435
+core/conversation.py     330
+core/memory.py           302
+core/controller.py       250
+core/store.py             约 70
+```
+
+本轮未增加任何学习功能；80 项测试通过。
+
+最终功能地图见 `docs/FINAL_FRAMEWORK.md`。

@@ -388,6 +388,15 @@ data/users/<user_id>/permissions.json
 
 ---
 
+### 存储与 Controller 拆分（Phase 5）
+
+- `core/store.py`：兼容门面 `Store(StoreBase, SessionMixin, NoteMixin, MemoryMixin)`。
+- `core/storage/base.py`：连接、迁移、截图、关闭。
+- `core/storage/session.py` / `notes.py` / `memory.py`：会话、笔记、记忆方法组。
+- `core/controller.py`：文字/Agent/设置/生命周期。
+- `core/controller_capture.py`：截图提问流程。
+- `core/controller_memory.py`：记忆整理与操作。
+
 ## 11. 数据与存储
 
 `core/store.py`：
