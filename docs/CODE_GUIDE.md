@@ -47,9 +47,6 @@ ui/main_window.py（工具卡片 + 最终答案）
 | `main()` | 启动入口；先登录，再创建 Store |
 | `LoginDialog` | 登录/注册；`--register` 直接注册模式 |
 | `AuthService` | `data/auth.db`、角色、PBKDF2、用户目录 |
-| `EntityState` | 情感状态、人格宪法、学习来源 |
-| `PermissionPolicy` | 观察/建议/单次/会话/完全信任；工具门禁 |
-| `register_admin_tools()` | 管理员对话学习/行为规则工具 |
 | `setup_logging()` | 文件日志；windowed 无 stderr 时只写文件 |
 | `--check` 分支 | 不创建 Qt，直接跑 `core.selfcheck.run_self_check` |
 | `--sandbox-worker` 分支 | 打包后作为沙箱 worker 入口的兜底 |
@@ -204,9 +201,9 @@ for step in range(8):
 
 ### Agent 组件（Phase 3）
 
-- `core/agent/prompt_builder.py`：`PromptBuilder.build()`；组装系统提示、人格宪法、记忆、摘要、截图。
+- `core/agent/prompt_builder.py`：`PromptBuilder.build()`；组装系统提示、记忆、摘要、截图。
 - `core/agent/model_gateway.py`：`ModelGateway.choose_client()` / `stream_allowed()` / `route_label()`。
-- `core/agent/tool_executor.py`：`ToolExecutor.execute()`；权限门禁、危险确认、工具调用。
+- `core/agent/tool_executor.py`：`ToolExecutor.execute()`；危险确认、工具调用。
 - `core/conversation.py`：`ConversationAgent` 负责编排，保留 `_build_messages` 兼容入口。
 
 ### `core/llm.py`
@@ -320,16 +317,12 @@ for step in range(8):
 `ConversationAgent.delta` → `MainWindow.agent_delta` → 纯文本逐段追加；  
 `finished` 后用 `render_answer` 渲染 Markdown/公式。
 
-### 管理员培养舱
+### 学习业务边界
 
-`core/entity.py`：情感状态机、摘要提取。  
-`core/permissions.py`：权限模式与只读工具白名单。  
-`core/emotion_learning.py`：OpenAlex 固定主题学习（不可信网页只作资料）。  
-`ui/cultivation_pane.py`：情感面板、权限按钮、摘要、联网学习。  
-`scripts/admin_switch.py`：管理员创建/提升/降级/重置密码 CLI。
-
-`core/admin_tools.py`：管理员对话工具 `learn_online_topic` / `remember_behavior_rule`。
-账号总览使用 `AuthService.list_users()` + `user_stats()`，不读取密码。
+Study-AI 只保留学习业务：对话、截图学习、笔记、记忆、Word、通用联网学习。
+情感状态、人格宪法、培养舱、情感学习、管理员权限面板已移除。
+通用联网学习：`core/web_learning.py` + `learn_online_topic` 工具。
+独立情感训练提示词：`docs/EMOTION_MODEL_TRAINING_PROMPT.md`。
 
 ### 个人主页
 
@@ -388,8 +381,8 @@ data/users/<user_id>/entity_state.json
 data/users/<user_id>/permissions.json
 ```
 
-`core/auth.py` 只存密码哈希；`ui/cultivation_pane.py` 的账号总览只显示角色/统计/目录，不显示密码。
-管理员运行 `python scripts/admin_switch.py <user> --promote|--demote|--reset-password`。
+`core/auth.py` 只存密码哈希；界面不显示明文密码。
+账号角色仍可用 `scripts/admin_switch.py --list/--reset-password` 做运维管理；应用内不提供培养舱或权限面板。
 
 ---
 

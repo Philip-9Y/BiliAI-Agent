@@ -1,4 +1,4 @@
-"""工具执行器：参数解析、权限门禁、危险确认、调用和数据返回。"""
+"""工具执行器：参数解析、危险确认、调用和数据返回。"""
 
 from __future__ import annotations
 
@@ -17,9 +17,8 @@ class ToolOutcome:
 
 
 class ToolExecutor:
-    def __init__(self, registry: ToolRegistry, permission=None, confirm=None) -> None:
+    def __init__(self, registry: ToolRegistry, confirm=None) -> None:
         self.registry = registry
-        self.permission = permission
         self.confirm = confirm
 
     @staticmethod
@@ -37,12 +36,6 @@ class ToolExecutor:
             if isinstance(raw_arguments, dict)
             else self.parse_arguments(raw_arguments)
         )
-        denied = ""
-        if self.permission is not None:
-            allowed, denied = self.permission.allow(name)
-            if not allowed:
-                return ToolOutcome(name, arguments, False, denied)
-
         spec = self.registry.get(name)
         if spec is not None and spec.dangerous and self.confirm is not None:
             if not self.confirm(name, arguments):

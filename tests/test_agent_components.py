@@ -17,14 +17,9 @@ from core.store import Store  # noqa: E402
 from core.tools import ToolRegistry, ToolSpec  # noqa: E402
 
 
-class _Deny:
-    def allow(self, name: str):
-        return False, f"当前权限不允许 {name}"
-
-
 class AgentComponentsTest(unittest.TestCase):
     def test_model_gateway_route_label(self) -> None:
-        self.assertEqual(ModelGateway.route_label("cloud:emotional"), "云端 · 情感对话")
+        self.assertEqual(ModelGateway.route_label("cloud:screenshot"), "云端视觉模型 · 截图")
         self.assertEqual(ModelGateway.route_label("local:auto"), "本地 Ollama · 自动")
 
     def test_prompt_builder_builds_system_and_history(self) -> None:
@@ -41,17 +36,6 @@ class AgentComponentsTest(unittest.TestCase):
                 self.assertEqual(bundle.messages[-1]["content"], "什么是递归？")
             finally:
                 store.close()
-
-    def test_tool_executor_permission_denies_before_calling(self) -> None:
-        called = []
-        registry = ToolRegistry()
-        registry.register(
-            ToolSpec("danger_tool", "test", {"type": "object"}, lambda: called.append(1) or "ok")
-        )
-        outcome = ToolExecutor(registry, permission=_Deny()).execute("danger_tool", "{}")
-        self.assertFalse(outcome.ok)
-        self.assertIn("当前权限不允许", outcome.text)
-        self.assertEqual(called, [])
 
     def test_tool_executor_confirmation_rejection(self) -> None:
         registry = ToolRegistry()

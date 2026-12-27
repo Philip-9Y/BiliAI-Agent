@@ -191,6 +191,28 @@ def build_default_registry(
             )
         return "笔记库未初始化。"
 
+    def learn_online_topic(topic: str, limit: int = 3) -> str:
+        """从公开学术索引学习任意主题，并把摘要写入长期记忆。"""
+        from core.web_learning import search_topic
+
+        try:
+            results = search_topic(topic, limit=limit)
+        except Exception as exc:  # noqa: BLE001
+            return f"联网学习失败：{type(exc).__name__}: {exc}"
+        lines = [f"已学习主题：{topic}"]
+        for item in results:
+            title = item["title"]
+            summary = item["summary"]
+            year = f"（{item['year']}）" if item.get("year") else ""
+            lines.append(f"- {title}{year}：{summary[:220]}…")
+            if store is not None:
+                store.add_memory(
+                    f"【联网学习】{title}\n{summary}",
+                    f"联网学习,{topic[:20]}",
+                    str(item.get("url") or ""),
+                )
+        return "\n".join(lines)
+
     def insert_image_to_word(image_path: str = "", caption: str = "", center: bool = True) -> str:
         """把图片插入当前 Word 文档光标处；不传路径则用最近一次截图。"""
         from core.word import insert_image_to_word as _insert
@@ -383,6 +405,19 @@ def build_default_registry(
             },
             func=open_path,
             dangerous=True,
+        ),
+        ToolSpec(
+            name="learn_online_topic",
+            description="联网学习任意知识主题：读取 OpenAlex 公开论文摘要并写入长期记忆。",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "topic": {"type": "string", "description": "学习主题"},
+                    "limit": {"type": "integer", "description": "最多几条，1-5"},
+                },
+                "required": ["topic"],
+            },
+            func=learn_online_topic,
         ),
         ToolSpec(
             name="extract_bvid",

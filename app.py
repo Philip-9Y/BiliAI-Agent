@@ -20,7 +20,7 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QDialog, QMenu, QSystemTrayIcon
 
 from bootstrap.application import create_runtime
-from core.auth import AuthService, prepare_user_data, user_data_dir, user_stats
+from core.auth import AuthService, prepare_user_data, user_data_dir
 from core.config import APP_DIR, DATA_DIR, Config
 from core.hotkey import DEFAULT_BINDINGS, HotkeyManager
 from core.store import Store
@@ -134,11 +134,6 @@ def main() -> int:
             return 0
         user = login.user
         profile_count = auth.count_users()
-        is_admin = str(user.get("role") or "user") == "admin"
-        accounts = auth.list_users() if is_admin else []
-        if is_admin:
-            for account in accounts:
-                account["stats"] = user_stats(DATA_DIR, str(account["id"]))
     finally:
         auth.close()
 
@@ -159,7 +154,6 @@ def main() -> int:
         config,
         workspace,
         user,
-        accounts=accounts,
         profile_count=profile_count,
     )
     main_window = runtime.main_window

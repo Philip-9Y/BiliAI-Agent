@@ -45,8 +45,6 @@ class ConversationAgent(QObject):
         llm_factory=None,
         model_router=None,
         max_steps: int = 8,
-        permission=None,
-        entity=None,
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -54,11 +52,7 @@ class ConversationAgent(QObject):
         self.config = config
         self.registry = registry
         self.memory = memory
-        self.permission = permission
-        self.entity = entity
-        self.prompt_builder = PromptBuilder(
-            store, config, memory=memory, entity=entity
-        )
+        self.prompt_builder = PromptBuilder(store, config, memory=memory)
         self._llm_factory = llm_factory
         self.model_gateway = ModelGateway(
             store, config, model_router=model_router, llm_factory=llm_factory
@@ -74,7 +68,7 @@ class ConversationAgent(QObject):
         self._confirm_waiters: dict[str, threading.Event] = {}
         self._confirm_results: dict[str, bool] = {}
         self.tool_executor = ToolExecutor(
-            registry, permission=permission, confirm=self._ask_confirmation
+            registry, confirm=self._ask_confirmation
         )
 
     # ------------------------------------------------------------------

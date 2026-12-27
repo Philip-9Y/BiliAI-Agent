@@ -13,7 +13,6 @@ LOGGER = logging.getLogger("biliask.gateway")
 
 ROUTE_LABELS = {
     "cloud:screenshot": "云端视觉模型 · 截图",
-    "cloud:emotional": "云端 · 情感对话",
     "cloud:manual": "云端 · 手动",
     "cloud:auto": "云端 · 自动",
     "cloud:local-unavailable": "云端 · 本地不可用",

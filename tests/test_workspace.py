@@ -22,7 +22,6 @@ class WorkspaceTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             workspace = Workspace("u1", "yzc", "admin", Path(temp) / "user")
             self.assertTrue(workspace.data_dir.is_dir())
-            self.assertTrue(workspace.is_admin)
             self.assertEqual(workspace.captures_dir, workspace.data_dir / "captures")
 
     def test_plugin_manager_honors_injected_data_dir(self) -> None:

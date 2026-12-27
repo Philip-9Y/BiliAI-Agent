@@ -1,6 +1,6 @@
 # BiliAI Agent · 架构说明
 
-> 版本：2026-12-05 黑白版（账号 / 培养舱 / 权限）
+> 版本：2026-12-27 黑白版（账号 / 学习助手）
 > 适用读者：项目作者本人、想维护/扩展这个项目的开发者。
 
 ---
@@ -94,7 +94,7 @@ Study-AI/
 │   ├── plugins_dialog.py      # 插件管理
 │   ├── utils.py               # 时间格式、文本截断、Pixmap 转换
 ├── plugins/study_notes/       # 内置示例插件
-├── tests/                     # 82 项单元 + 流程测试
+├── tests/                     # 77 项单元 + 流程测试
 ├── assets/                    # 图标、截图
 ├── data/                      # 运行时数据（gitignore）
 ├── config.json                # 配置（gitignore，含 API Key）
@@ -544,7 +544,7 @@ python -m unittest discover -s tests -t .
 
 ---
 
-## 2026-12 第二阶段：账号、培养舱、权限
+## 2026-12 学习版架构
 
 ### 启动顺序
 
@@ -558,13 +558,11 @@ QApplication
 → 首账号继承旧 data/（SQLite backup）
 → Workspace(user_id, username, role, data_dir)
 → bootstrap.application.create_runtime(...)
-→ Store(user_dir)
-→ ContextWatcher / BrowserBridge / ToolRegistry
-→ PluginManager
-→ EntityState + PermissionPolicy
-→ 管理员：register_admin_tools + ConversationAgent(permission, entity)
-→ MainWindow(is_admin, accounts)
-→ Controller / PetWindow / Tray / Hotkey
+→ Store → ContextWatcher → BrowserBridge → ToolRegistry
+→ PluginManager(user_dir/plugins)
+→ MemoryManager + ConversationAgent
+→ MainWindow + Controller
+→ Pet / Tray / Hotkey
 ```
 
 ### 数据边界
@@ -573,45 +571,27 @@ QApplication
 data/auth.db                    账号、角色、PBKDF2 哈希
 data/users/<user_id>/bili_ask.db 会话/消息/笔记/记忆
 data/users/<user_id>/captures/   截图
-data/users/<user_id>/entity_state.json  情感、宪法、学习来源
-data/users/<user_id>/permissions.json   权限模式
+data/users/<user_id>/plugins/    用户插件
 ```
 
-- `core/workspace.py` 的 `Workspace` 显式携带当前账号数据目录；由 `bootstrap/application.py` 注入 Store、Tools、Word、Telemetry、PluginManager。
-- 密码不可逆；管理员只能重置，不能查看。
-- API Key/模型仍是设备级 `config.json`，账号共用。
+- `Workspace` 显式注入用户目录；不使用全局活动目录。
+- 密码不可逆；只能重置不能查看。
+- 账号角色保留在 auth.db，但培养舱/权限模式/管理员面板已移除。
 
-### 管理员与培养
+### 学习业务
 
-- `role=admin|user`；`scripts/admin_switch.py` 创建/提升/重置密码。
-- `ui/cultivation_pane.py`：情感面板、权限按钮、人格宪法、摘要、联网学习、账号总览。
-- `core/entity.py`：情感状态机 + 摘要提取；`EntityState` 写入 system prompt。
-- `core/permissions.py`：默认 observe；只读工具白名单；管理员学习/宪法工具不受电脑权限限制。
-- `core/admin_tools.py`：`remember_behavior_rule`、`learn_online_topic`。
-- `core/emotion_learning.py`：OpenAlex 固定主题/任意主题摘要；网页内容不可信，只做资料。
+- 对话式学习、截图学习、笔记、长期记忆、Word
+- 本地/云端模型路由；OpenAlex 通用主题学习（`learn_online_topic`）
+- 危险工具确认仍然保留（`ToolExecutor`）
 
-### 情感路由
+### 已剥离
 
-```text
-普通简单问答 → local:auto
-截图 → cloud:screenshot
-情感/关系表达 → cloud:emotional（即使手动选云端也优先）
-复杂/工具 → cloud:auto
-```
-
-本地 `qwen2.5-3b` 的安全对齐会拒答亲密表达，因此情感表达强制云端人格模型；系统提示要求先回应情感再说明边界。
-
-### 新增风险
-
-- 本地数据未加密；同一 Windows 用户可读。
-- 管理员账号泄露等于全部账号数据泄露。
-- 完全信任仍只执行明确指令，但尚未接入完整 OS UI Automation。
-- 网页学习只读取摘要，仍可能被投毒/错误内容影响，必须管理员采纳。
+情感状态、意识叙事、人格宪法、培养舱、情感 paper 学习、管理员权限面板已从学习应用移除；独立项目提示词见 `docs/EMOTION_MODEL_TRAINING_PROMPT.md`。
 
 ## 2026-12 Phase 2：UI 数据服务与 Controller UI 适配
 
 - `core/services/workspace_data.py`：UI 只通过 `WorkspaceData` 访问当前账号的会话/笔记/记忆/统计，不直接持有 Store 查询。
-- `ui/main_window.py`：构造 `WorkspaceData`；页面（Notes/Profile/Cultivation/Memory）都接收服务对象。
+- `ui/main_window.py`：构造 `WorkspaceData`；Notes/Profile/Memory 页面接收服务对象。
 - `ui/controller_ui.py`：封装 CaptureOverlay、QuestionDialog、QMessageBox、SettingsDialog、剪贴板。
 - `core/controller.py`：不再在文件顶部 import 任何 `ui.*`；通过构造参数 `ui_adapter` 接收交互适配器。
 - `bootstrap/application.py`：给 Controller 注入 `ControllerUI`。
@@ -621,9 +601,9 @@ data/users/<user_id>/permissions.json   权限模式
 
 ConversationAgent 保留为门面，内部拆为：
 
-- `core/agent/prompt_builder.py`：system prompt、人格宪法、历史摘要、记忆注入、图片编码；返回 PromptBundle。
+- `core/agent/prompt_builder.py`：system prompt、历史摘要、记忆注入、图片编码；返回 PromptBundle。
 - `core/agent/model_gateway.py`：本地/云端路由、回退、流式资格、路由显示文案。
-- `core/agent/tool_executor.py`：参数解析、权限门禁、危险确认、工具调用、ToolOutcome。
+- `core/agent/tool_executor.py`：参数解析、危险确认、工具调用、ToolOutcome。
 - `core/conversation.py`：只剩会话运行循环、续写/空响应重试、信号和结果持久化。
 
 测试：

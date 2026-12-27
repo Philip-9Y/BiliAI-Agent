@@ -20,7 +20,3 @@ class Workspace:
     @property
     def captures_dir(self) -> Path:
         return self.data_dir / "captures"
-
-    @property
-    def is_admin(self) -> bool:
-        return self.role == "admin"

@@ -501,42 +501,27 @@ heapq.nlargest(limit, scored, key=...)
 
 ---
 
-## 5.6 情感状态、权限门禁与联网学习（2026-12）
+## 5.6 通用联网学习与工具确认（2026-12）
 
-### 情感状态
+### 通用学习
 
-`core/entity.py` 使用**有界指数回归 + 关键词评价**：
+`core/web_learning.py` 查询 OpenAlex，返回任意学习主题的公开论文摘要：
 
-```text
-event -> appraisal signals -> clamp -> decay toward baseline -> mood label
-```
-
-- 每个维度限制在 `[0,1]`；
-- 每轮向基线缓慢回归，避免情绪无限累积；
-- 关键词/疑问/命令只是弱信号，不等同于人类情感识别；
-- 状态可解释、可回滚，不是“真实意识”的科学证明。
-
-### 权限门禁
-
-`core/permissions.py` 是确定性白名单，不依赖模型自觉：
-
-```text
-PermissionPolicy.allow(tool_name)
-→ observe/suggest 只允许只读工具
-→ once/session/full 允许工具，但危险工具仍由确认层拦截
-```
-
-### 联网学习
-
-`core/emotion_learning.py` 查询 OpenAlex，固定主题或管理员给定主题：
-
-- 只读取公开摘要；
+- 只读公开摘要；
 - 还原 inverted index 为文本；
 - 网页内容不执行，只作为待审阅资料；
-- 管理员采纳后才写入长期记忆；
+- 写入长期记忆前附来源；
 - 没有自动爬取、没有来源可信度排序，这是后续工作。
 
----
+### 工具确认
+
+`core/agent/tool_executor.py` 是可替换的执行层：
+
+```text
+参数解析 → 危险工具确认 → 工具调用 → ToolOutcome
+```
+
+旧的权限模式/情感状态已从学习版移除。
 
 ## 6. 结论
 
