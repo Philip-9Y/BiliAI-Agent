@@ -92,7 +92,10 @@ Study-AI/
 | `__init__.py` | 空包标记 |
 | `login_dialog.py` | 本机账号登录/注册界面 |
 | `profile_pane.py` | 个人主页：账号、统计、切换/创建 |
-| `main_window.py` | **主窗口**：无边框黑白标题栏、会话列表、对话流、输入框、页面切换 |
+| `main_window.py` | 主窗口外壳：导航、侧栏、页面切换、账号、窗口 |
+| `chat_page.py` | 对话页 mixin：欢迎页、消息、会话、流式、模型菜单 |
+| `shell_widgets.py` | 标题栏与输入框 |
+| `controller_ui.py` | Controller 的 Qt 交互适配器 |
 | `notes_pane.py` | 笔记页：列表 + 编辑器 + Markdown/公式预览 + 自动保存 + 导出 |
 | `memory_pane.py` | 记忆页：卡片、启停、编辑、删除、整理入口 |
 | `answer_render.py` | Markdown/代码高亮/LaTeX 公式 → 富文本 HTML |
@@ -112,7 +115,6 @@ Study-AI/
 | 文件 | 作用 |
 | --- | --- |
 | `core/services/workspace_data.py` | UI 读取会话/笔记/记忆/统计的数据服务 |
-| `ui/controller_ui.py` | Controller 的截图遮罩/提问/确认/设置适配器 |
 
 ## 3.3 core/agent/：Agent 内部组件
 

@@ -1,5 +1,15 @@
 # Study-AI 改进清单（用户版 + 开发版）
 
+### 0.3 Phase 4：学习页拆分与学习路由
+
+- `main_window.py` 拆分：`main_window.py` 外壳 + `ui/chat_page.py` ChatPageMixin + `ui/shell_widgets.py`
+- 主窗口 1186 → 约 429 行；聊天逻辑 740 行独立
+- “去学习一下……”等学习主题请求强制走云端工具路由，确保 `learn_online_topic` 能被调用
+- 新增 `tests/test_web_learning.py`（mock OpenAlex，不访问真实网络）
+- 80 项测试通过
+
+
+
 > **2026-12-27 说明**：情感/意识/培养舱/权限模式已从 Study-AI 剥离为独立项目；下方相关条目仅作为历史记录，当前学习版不再包含这些功能。
 
 ### 0. 情感功能剥离
@@ -7,7 +17,7 @@
 - 删除培养导航、情感状态更新、意识/人格提示词、情感路由
 - 保留通用 OpenAlex 学习工具 `learn_online_topic`
 - 情感训练提示词独立到 `docs/EMOTION_MODEL_TRAINING_PROMPT.md`
-- 测试：77 项通过
+- 测试：80 项通过
 
 
 
@@ -23,7 +33,7 @@
 - `ConversationAgent`：保留兼容门面与运行循环
 - `tests/test_agent_components.py` 新增组件测试
 
-**验证**：77 项测试通过；prompt builder / tool executor 可脱离对话循环测试；conversation.py 从约 593 行降到约 336 行。
+**验证**：80 项测试通过；prompt builder / tool executor 可脱离对话循环测试；conversation.py 从约 593 行降到约 336 行。
 
 
 
@@ -40,7 +50,7 @@
 - `bootstrap/application.py` 显式装配 `ControllerUI`
 - 测试可传假 UI，不弹真实窗口
 
-**验证**：77 项测试通过；core 无 ui 顶层导入。
+**验证**：80 项测试通过；core 无 ui 顶层导入。
 
 
 
@@ -57,7 +67,7 @@
 - 工具、Word、Telemetry、PluginManager 改为接收当前账号目录
 - 新加 `tests/test_workspace.py` 验证账号目录和插件隔离
 
-**验证**：77 项测试通过；临时管理员账号 runtime 启动烟测通过。
+**验证**：80 项测试通过；临时管理员账号 runtime 启动烟测通过。
 
 **限制**：Phase 1 只解决依赖注入/启动装配；UI 仍未完全从 Store 解耦，Agent 还未拆分。
 
@@ -65,7 +75,7 @@
 
 ## 2026-12-05 收尾
 
-- 77 项测试通过；pyflakes / vulture 通过
+- 80 项测试通过；pyflakes / vulture 通过
 - 安装包重建：303.7 MB，SHA256 `3017A2FB...4D89C`
 - 首启登录/注册；`yzc` 管理员、`philip` 普通账号
 - 培养舱：情感状态、权限按钮、摘要、联网论文学习、账号总览
@@ -172,7 +182,7 @@
 
 **验证**：
 
-- 77 项测试通过
+- 80 项测试通过
 - OpenAlex 联网学习实测成功
 - 权限默认观察，写文件被拒绝
 

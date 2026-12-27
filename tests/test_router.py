@@ -64,6 +64,11 @@ class ModelRouterTest(unittest.TestCase):
         self.assertEqual(route, "cloud:auto")
         self.assertIs(client, self.cloud)
 
+    def test_learning_request_uses_cloud_tools(self) -> None:
+        client, route = self._router().choose("去学习一下拓扑排序", has_image=False)
+        self.assertEqual(route, "cloud:auto")
+        self.assertIs(client, self.cloud)
+
     def test_manual_cloud_mode(self) -> None:
         self.config.data["model_mode"] = "cloud"
         client, route = self._router().choose("什么是递归？", has_image=False)

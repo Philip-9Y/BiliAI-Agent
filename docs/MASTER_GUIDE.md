@@ -28,7 +28,7 @@ Study-AI/
 ├── README.md              使用说明
 │
 ├── core/                  业务核心（26 个 py）
-├── ui/                    界面（17 个 py）
+├── ui/                    界面（19 个 py）
 ├── tests/                 测试与开发脚本（13 个文件，10 个 unittest）
 ├── docs/                  文档（本文件 + 5 份深入文档）
 ├── assets/                图标 + 界面截图
@@ -83,7 +83,9 @@ Study-AI/
 | `login_dialog.py` | 登录/注册 | 账号 | ★★★ |
 | `profile_pane.py` | 个人主页 | 账号 | ★★ |
 | `controller_ui.py` | Controller 的 Qt 交互适配器 | 交互 | ★★★ |
-| `main_window.py` | `_TitleBar`、`_Composer`、`MainWindow`、页面栈、信号 | 主界面 | ★★★ |
+| `main_window.py` | 主窗口外壳、导航、侧栏、页面切换 | 主界面 | ★★★ |
+| `chat_page.py` | ChatPageMixin：聊天渲染与 Agent 回调 | 对话 | ★★★ |
+| `shell_widgets.py` | TitleBar / Composer | 外壳 | ★★ |
 | `notes_pane.py` | 笔记列表 + 编辑器 + 自动保存/导出 | 笔记页 | ★★ |
 | `memory_pane.py` | 记忆卡片、启停/编辑/删除/整理 | 记忆页 | ★★ |
 | `answer_render.py` | Markdown → HTML、pygments 代码、matplotlib 公式、缓存 | 答案渲染 | ★★ |

@@ -94,7 +94,7 @@ Study-AI/
 │   ├── plugins_dialog.py      # 插件管理
 │   ├── utils.py               # 时间格式、文本截断、Pixmap 转换
 ├── plugins/study_notes/       # 内置示例插件
-├── tests/                     # 77 项单元 + 流程测试
+├── tests/                     # 80 项单元 + 流程测试
 ├── assets/                    # 图标、截图
 ├── data/                      # 运行时数据（gitignore）
 ├── config.json                # 配置（gitignore，含 API Key）
@@ -610,4 +610,12 @@ ConversationAgent 保留为门面，内部拆为：
 
 - `tests/test_agent_components.py`：提示词构造、权限拒绝、确认拒绝、路由文案。
 - 既有 `_build_messages`、工具循环行为保持不变。
+
+## 2026-12 Phase 4：学习页拆分与学习路由
+
+- `ui/main_window.py` 从约 1186 行降到约 429 行：只保留外壳、导航、侧栏、页面切换、账号显示、窗口行为。
+- `ui/chat_page.py`：ChatPageMixin，承载欢迎页、消息渲染、会话切换、流式、Agent 回调、模型菜单。
+- `ui/shell_widgets.py`：TitleBar 与 Composer。
+- 学习请求路由：`学习|研究|论文|文献|联网` 被识别为工具任务，走云端模型，让 `learn_online_topic` 能被调用。
+- 通用学习测试：`tests/test_web_learning.py`。
 

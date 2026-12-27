@@ -301,7 +301,9 @@ for step in range(8):
 
 | 文件 | 作用 |
 | --- | --- |
-| `ui/main_window.py` | 会话列表、聊天、输入框、标题栏、模式切换 |
+| `ui/main_window.py` | 外壳：导航、侧栏、页面切换、账号、窗口 |
+| `ui/chat_page.py` | ChatPageMixin：聊天、消息渲染、会话、模型菜单 |
+| `ui/shell_widgets.py` | 自定义标题栏、输入框 |
 | `ui/notes_pane.py` | 笔记编辑/预览/模板 |
 | `ui/memory_pane.py` | 记忆整理/筛选/编辑/删除 |
 | `ui/settings_dialog.py` | API Key、模型、路由、摘要、BGE、Ollama |
