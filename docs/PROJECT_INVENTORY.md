@@ -111,6 +111,13 @@ Study-AI/
 
 ---
 
+## 3.2 services/ 与 UI 适配
+
+| 文件 | 作用 |
+| --- | --- |
+| `core/services/workspace_data.py` | UI 读取会话/笔记/记忆/统计的数据服务 |
+| `ui/controller_ui.py` | Controller 的截图遮罩/提问/确认/设置适配器 |
+
 ## 3.1 bootstrap/
 
 | 文件 | 作用 |

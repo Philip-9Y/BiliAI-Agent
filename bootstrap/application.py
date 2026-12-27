@@ -20,6 +20,7 @@ from core.plugins import PluginManager
 from core.store import Store
 from core.tools import build_default_registry
 from core.workspace import Workspace
+from ui.controller_ui import ControllerUI
 from ui.main_window import MainWindow
 
 
@@ -80,7 +81,13 @@ def create_runtime(
     )
     main_window.set_account(user, profile_count)
     controller = Controller(
-        store, config, main_window, agent, context_watcher=watcher, bridge=bridge
+        store,
+        config,
+        main_window,
+        agent,
+        context_watcher=watcher,
+        bridge=bridge,
+        ui_adapter=ControllerUI(main_window, config),
     )
     return AppRuntime(
         workspace=workspace,

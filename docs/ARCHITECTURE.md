@@ -94,7 +94,7 @@ Study-AI/
 │   ├── plugins_dialog.py      # 插件管理
 │   ├── utils.py               # 时间格式、文本截断、Pixmap 转换
 ├── plugins/study_notes/       # 内置示例插件
-├── tests/                     # 77 项单元 + 流程测试
+├── tests/                     # 78 项单元 + 流程测试
 ├── assets/                    # 图标、截图
 ├── data/                      # 运行时数据（gitignore）
 ├── config.json                # 配置（gitignore，含 API Key）
@@ -607,3 +607,13 @@ data/users/<user_id>/permissions.json   权限模式
 - 管理员账号泄露等于全部账号数据泄露。
 - 完全信任仍只执行明确指令，但尚未接入完整 OS UI Automation。
 - 网页学习只读取摘要，仍可能被投毒/错误内容影响，必须管理员采纳。
+
+## 2026-12 Phase 2：UI 数据服务与 Controller UI 适配
+
+- `core/services/workspace_data.py`：UI 只通过 `WorkspaceData` 访问当前账号的会话/笔记/记忆/统计，不直接持有 Store 查询。
+- `ui/main_window.py`：构造 `WorkspaceData`；页面（Notes/Profile/Cultivation/Memory）都接收服务对象。
+- `ui/controller_ui.py`：封装 CaptureOverlay、QuestionDialog、QMessageBox、SettingsDialog、剪贴板。
+- `core/controller.py`：不再在文件顶部 import 任何 `ui.*`；通过构造参数 `ui_adapter` 接收交互适配器。
+- `bootstrap/application.py`：给 Controller 注入 `ControllerUI`。
+- 架构约束：core 不 import ui（测试/自动化可提供假 UI）。
+

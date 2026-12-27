@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from core.config import Config
-from core.store import Store
+from core.services.workspace_data import WorkspaceData
 from ui.answer_render import render_answer
 from ui.utils import format_time
 
@@ -34,9 +34,9 @@ class NotesPane(QWidget):
     changed = Signal()
     back_requested = Signal()
 
-    def __init__(self, store: Store, config: Config | None = None, parent=None) -> None:
+    def __init__(self, data: WorkspaceData, config: Config | None = None, parent=None) -> None:
         super().__init__(parent)
-        self.store = store
+        self.data = data
         self.config = config
         self._current_id: str | None = None
         self._dirty = False
@@ -169,7 +169,7 @@ class NotesPane(QWidget):
 
     # ------------------------------------------------------------------
     def refresh(self, select: str | None = None) -> None:
-        notes = self.store.list_notes(self.search.text().strip())
+        notes = self.data.list_notes(self.search.text().strip())
         self.list.blockSignals(True)
         self.list.clear()
         target = select or self._current_id
@@ -189,7 +189,7 @@ class NotesPane(QWidget):
             self.list.setCurrentItem(selected_item)
         self.list.blockSignals(False)
         if target and target != self._current_id:
-            note = self.store.get_note(target)
+            note = self.data.get_note(target)
             if note:
                 self._load(note)
         if not notes:
@@ -198,7 +198,7 @@ class NotesPane(QWidget):
 
     def _on_item_clicked(self, item: QListWidgetItem) -> None:
         note_id = item.data(Qt.UserRole)
-        note = self.store.get_note(note_id)
+        note = self.data.get_note(note_id)
         if note:
             self._load(note)
 
@@ -253,9 +253,9 @@ class NotesPane(QWidget):
         if not content.strip() and not title:
             return
         if self._current_id:
-            self.store.update_note(self._current_id, title=title, content=content, tags=tags)
+            self.data.update_note(self._current_id, title=title, content=content, tags=tags)
         else:
-            self._current_id = self.store.add_note(title, content, tags)
+            self._current_id = self.data.add_note(title, content, tags)
         self._dirty = False
         self._refresh_preview()
         current_tab = self.tabs.currentIndex()
@@ -275,7 +275,7 @@ class NotesPane(QWidget):
             QMessageBox.No,
         )
         if answer == QMessageBox.Yes:
-            self.store.delete_note(self._current_id)
+            self.data.delete_note(self._current_id)
             self._current_id = None
             self._clear_editor()
             self.refresh()

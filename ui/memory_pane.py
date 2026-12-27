@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from core.store import Store
+from core.services.workspace_data import WorkspaceData
 from ui.utils import elide, format_time
 
 
@@ -163,7 +163,7 @@ class MemoryPane(QWidget):
         self.empty.setAlignment(Qt.AlignCenter)
         layout.addWidget(self.empty)
 
-        self._store: Store | None = None
+        self._store: WorkspaceData | None = None
         self._busy = False
 
     def set_busy(self, busy: bool, message: str = "") -> None:
@@ -177,8 +177,8 @@ class MemoryPane(QWidget):
         self.status.setText(text)
         self.status.setVisible(bool(text))
 
-    def refresh(self, store: Store) -> None:
-        self._store = store
+    def refresh(self, data: WorkspaceData) -> None:
+        self._store = data
         self._reload()
 
     def _reload(self) -> None:

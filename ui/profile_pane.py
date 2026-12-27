@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from core.store import Store
+from core.services.workspace_data import WorkspaceData
 from ui.pet_art import render_pet
 from ui.utils import format_time
 
@@ -22,9 +22,9 @@ class ProfilePane(QWidget):
     switch_requested = Signal()
     create_requested = Signal()
 
-    def __init__(self, store: Store, parent=None) -> None:
+    def __init__(self, data: WorkspaceData, parent=None) -> None:
         super().__init__(parent)
-        self.store = store
+        self.data = data
         self.user: dict = {}
         self.account_count = 1
         self._build_ui()
@@ -139,15 +139,15 @@ class ProfilePane(QWidget):
             f"本机账号 · 创建于 {format_time(created)}" if created else "本机账号"
         )
         self.count_label.setText(f"本机共 {account_count} 个账号 · 数据相互独立")
-        self.path_label.setText(str(self.store.data_dir))
+        self.path_label.setText(str(self.data.data_dir))
         self.refresh()
 
     def refresh(self) -> None:
         try:
             counts = {
-                "sessions": len(self.store.list_sessions("")),
-                "notes": len(self.store.list_notes("")),
-                "memories": len(self.store.list_memories("")),
+                "sessions": len(self.data.list_sessions("")),
+                "notes": len(self.data.list_notes("")),
+                "memories": len(self.data.list_memories("")),
             }
         except Exception:
             counts = {"sessions": 0, "notes": 0, "memories": 0}
@@ -155,4 +155,4 @@ class ProfilePane(QWidget):
             self.stat_values[key].setText(str(value))
 
     def _open_data(self) -> None:
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.store.data_dir)))
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.data.data_dir)))

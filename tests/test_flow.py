@@ -95,6 +95,8 @@ class FlowTest(unittest.TestCase):
             memory=self.memory,
             llm_factory=lambda: self.llm,
         )
+        from ui.controller_ui import ControllerUI
+
         self.controller = Controller(
             self.store,
             self.config,
@@ -102,6 +104,7 @@ class FlowTest(unittest.TestCase):
             self.agent,
             context_watcher=_Watcher(),  # type: ignore[arg-type]
             question_provider=lambda _crop: self.questions.pop(0) if self.questions else None,
+            ui_adapter=ControllerUI(self.main, self.config),
         )
         self._orig_grab = controller_module.grab_primary_screen
         controller_module.grab_primary_screen = lambda: Image.new("RGB", (1000, 700), "white")

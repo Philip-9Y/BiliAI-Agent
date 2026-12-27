@@ -34,6 +34,7 @@ from core.config import Config
 from core.entity import EntityState
 from core.local_llm import OllamaClient
 from core.permissions import PermissionPolicy
+from core.services.workspace_data import WorkspaceData
 from core.store import Store
 from ui.answer_render import render_answer, split_markdown
 from ui.cultivation_pane import CultivationPane
@@ -151,7 +152,7 @@ class MainWindow(QWidget):
         accounts: list[dict] | None = None,
     ) -> None:
         super().__init__(parent)
-        self.store = store
+        self.data = WorkspaceData(store)
         self.config = config
         self.entity_state = entity_state or EntityState(store.data_dir)
         self.permission_policy = permission_policy or PermissionPolicy(store.data_dir)
@@ -354,7 +355,7 @@ class MainWindow(QWidget):
     def _build_main(self) -> QWidget:
         self.stack = QStackedWidget()
         self.stack.addWidget(self._build_chat_page())
-        self.notes_pane = NotesPane(self.store, self.config)
+        self.notes_pane = NotesPane(self.data, self.config)
         self.notes_pane.back_requested.connect(self._back_to_chat)
         notes_page = QWidget()
         notes_layout = QVBoxLayout(notes_page)
@@ -378,13 +379,13 @@ class MainWindow(QWidget):
         self.memory_pane.toggle_requested.connect(self.memory_toggle_requested.emit)
         self.memory_pane.delete_requested.connect(self.memory_delete_requested.emit)
         self.memory_pane.update_requested.connect(self.memory_update_requested.emit)
-        self.profile_pane = ProfilePane(self.store)
+        self.profile_pane = ProfilePane(self.data)
         self.profile_pane.switch_requested.connect(self.switch_account_requested.emit)
         self.profile_pane.create_requested.connect(self.create_account_requested.emit)
         self.stack.addWidget(self.profile_pane)
         if self.is_admin:
             self.cultivation_pane = CultivationPane(
-                self.store, self.entity_state, self.permission_policy, self.accounts
+                self.data, self.entity_state, self.permission_policy, self.accounts
             )
             cultivation_scroll = QScrollArea()
             cultivation_scroll.setWidgetResizable(True)
@@ -590,7 +591,7 @@ class MainWindow(QWidget):
 
     # ------------------------------------------------------------------ 会话
     def refresh_history(self) -> None:
-        sessions = self.store.list_sessions(self.search.text().strip())
+        sessions = self.data.list_sessions(self.search.text().strip())
         self.history.setUpdatesEnabled(False)
         self.history.blockSignals(True)
         self.history.clear()
@@ -629,13 +630,13 @@ class MainWindow(QWidget):
             self.open_session(sid)
 
     def open_session(self, sid: str) -> None:
-        session = self.store.get_session(sid)
+        session = self.data.get_session(sid)
         if not session:
             return
         self._switch_page(0)
         self._active_sid = sid
         self._live_bubble = None
-        self._session_messages = self.store.get_messages(sid)
+        self._session_messages = self.data.get_messages(sid)
         self._session_render_limit = 60
         self._render_session_window(session)
         self.delete_btn.show()
@@ -673,7 +674,7 @@ class MainWindow(QWidget):
 
     def _load_older_messages(self) -> None:
         self._session_render_limit += 60
-        session = self.store.get_session(self._active_sid) if self._active_sid else None
+        session = self.data.get_session(self._active_sid) if self._active_sid else None
         if session:
             self._render_session_window(session)
             self.chat_stack.setCurrentWidget(self.chat_scroll)
@@ -808,7 +809,7 @@ class MainWindow(QWidget):
         if running:
             self.status_label.setText("生成中…")
             return
-        session = self.store.get_session(self._active_sid) if self._active_sid else None
+        session = self.data.get_session(self._active_sid) if self._active_sid else None
         self.status_label.setText(format_time(session["created_at"]) if session else "")
 
     # ------------------------------------------------------------------ Agent
@@ -899,7 +900,7 @@ class MainWindow(QWidget):
         lay.addWidget(role)
         lay.addWidget(body)
         if image_path:
-            abs_path = self.store.image_abspath(image_path)
+            abs_path = self.data.image_abspath(image_path)
             if abs_path:
                 pixmap = QPixmap(str(abs_path))
                 if not pixmap.isNull():
@@ -1133,7 +1134,7 @@ class MainWindow(QWidget):
         self.composer.setFocus()
 
     def refresh_memories(self) -> None:
-        self.memory_pane.refresh(self.store)
+        self.memory_pane.refresh(self.data)
 
     def set_memory_status(self, text: str) -> None:
         self.memory_pane.set_status(text)
@@ -1144,9 +1145,9 @@ class MainWindow(QWidget):
     def note_from_last(self) -> None:
         if not self._active_sid:
             return
-        messages = self.store.get_messages(self._active_sid)
+        messages = self.data.get_messages(self._active_sid)
         assistant = next((m for m in reversed(messages) if m["role"] == "assistant"), None)
-        session = self.store.get_session(self._active_sid) or {}
+        session = self.data.get_session(self._active_sid) or {}
         if assistant and assistant["content"].strip():
             title = session.get("question") or "学习笔记"
             self.note_requested.emit(elide(title, 40), assistant["content"])

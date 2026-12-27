@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 from core.emotion_learning import fetch_emotion_sources
 from core.entity import EntityState, extractive_summary
 from core.permissions import MODES, PermissionPolicy
-from core.store import Store
+from core.services.workspace_data import WorkspaceData
 
 
 class LearningWorker(QThread):
@@ -38,14 +38,14 @@ class LearningWorker(QThread):
 class CultivationPane(QWidget):
     def __init__(
         self,
-        store: Store,
+        data: WorkspaceData,
         entity: EntityState,
         policy: PermissionPolicy,
         accounts: list[dict] | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
-        self.store = store
+        self.data = data
         self.entity = entity
         self.policy = policy
         self.accounts = list(accounts or [])
@@ -287,7 +287,7 @@ class CultivationPane(QWidget):
         user_id = str(item.data(Qt.UserRole) or "")
         if not user_id:
             return
-        path = self.store.data_dir.parent / user_id
+        path = self.data.data_dir.parent / user_id
         path.mkdir(parents=True, exist_ok=True)
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
@@ -305,14 +305,14 @@ class CultivationPane(QWidget):
         self.permission_status.setText(f"已保存：{MODES[mode]}（仅明确指令）")
 
     def _generate_summary(self) -> None:
-        self._summary = extractive_summary(self.store)
+        self._summary = extractive_summary(self.data)
         self.summary_box.setPlainText(self._summary)
         self.save_summary_btn.setEnabled(bool(self._summary))
 
     def _save_summary(self) -> None:
         if not self._summary:
             return
-        self.store.add_memory(self._summary, "摘要,培养舱")
+        self.data.add_memory(self._summary, "摘要,培养舱")
         self.entity.observe("assistant", "完成摘要")
         self.summary_box.setPlainText(self._summary + "\n\n（已存入长期记忆）")
         self.save_summary_btn.setEnabled(False)
@@ -354,7 +354,7 @@ class CultivationPane(QWidget):
             title = str(data.get("title") or "情感资料")
             summary = str(data.get("summary") or "")
             url = str(data.get("url") or "")
-            self.store.add_memory(f"【情感学习】{title}\n{summary}", "情感学习,培养舱", url)
+            self.data.add_memory(f"【情感学习】{title}\n{summary}", "情感学习,培养舱", url)
             self.entity.add_learned_source(title, summary, url)
             item.setText(f"✓ 已采纳：{title}")
         self.learn_status.setText("已写入该账号的长期记忆。")

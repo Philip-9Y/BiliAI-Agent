@@ -329,6 +329,14 @@ for step in range(8):
 `ui/profile_pane.py` 显示当前账号、创建时间、对话/笔记/记忆统计，并提供切换账号、创建账号、打开数据目录。
 切换/创建通过 `MainWindow` 信号回到 `app.py`，由 `restart_for_login(register)` 重启到登录/注册界面。
 
+### UI 服务边界与 Controller UI 适配
+
+- `core/services/workspace_data.py`：页面数据服务，统一 session/note/memory/stats 读取与笔记/记忆写入。
+- `ui/main_window.py`：使用 `self.data`，不再直接 `self.store.list_sessions()` 等。
+- `ui/controller_ui.py`：Controller 的 Qt 交互适配器。
+- `core/controller.py`：通过 `ui_adapter` 调用遮罩/提问/确认/设置；文件顶部不 import ui。
+- `bootstrap/application.py`：注入真实的 `ControllerUI`；测试可注入假适配器。
+
 ### 启动装配与 Workspace
 
 - `bootstrap/application.py`：`create_runtime(config, workspace, user, accounts)` 负责创建 Store/Tools/Plugins/Agent/MainWindow/Controller。

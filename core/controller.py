@@ -8,8 +8,6 @@ from datetime import datetime
 
 from PIL import Image
 from PySide6.QtCore import QObject, QTimer, Signal
-from PySide6.QtGui import QCursor, QGuiApplication
-from PySide6.QtWidgets import QDialog, QMessageBox
 
 from core.capture import crop_image, grab_primary_screen
 from core.config import Config
@@ -18,11 +16,6 @@ from core.conversation import ConversationAgent
 from core.memory import MemoryManager
 from core.store import Store
 from core.telemetry import Telemetry
-from ui.capture_overlay import CaptureOverlay
-from ui.main_window import MainWindow
-from ui.question_dialog import QuestionDialog
-from ui.settings_dialog import SettingsDialog
-from ui.utils import pil_to_pixmap
 
 LOGGER = logging.getLogger("biliask")
 
@@ -43,17 +36,21 @@ class Controller(QObject):
         self,
         store: Store,
         config: Config,
-        main_window: MainWindow,
+        main_window,
         agent: ConversationAgent,
         context_watcher: ContextWatcher | None = None,
         bridge=None,
         question_provider=None,
+        ui_adapter=None,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self.store = store
         self.config = config
         self.main = main_window
+        if ui_adapter is None:
+            raise ValueError("Controller 需要 ui_adapter（由 bootstrap 或测试提供）")
+        self.ui = ui_adapter
         self.agent = agent
         self.context_watcher = context_watcher
         self.bridge = bridge
@@ -65,7 +62,7 @@ class Controller(QObject):
 
         self._capturing = False
         self._pending_image: Image.Image | None = None
-        self._overlay: CaptureOverlay | None = None
+        self._overlay = None
         self._pending_context = None
         self._restore_main = False
         self._consolidating = False
@@ -122,7 +119,7 @@ class Controller(QObject):
             self.capture_finished.emit()
             return
         self._pending_image = image
-        overlay = CaptureOverlay(image)
+        overlay = self.ui.create_overlay(image)
         overlay.selected.connect(self._on_region_selected)
         overlay.cancelled.connect(self._on_capture_cancelled)
         self._overlay = overlay
@@ -175,12 +172,7 @@ class Controller(QObject):
             self._restore_main_window()
 
     def _ask_question(self, crop: Image.Image) -> str | None:
-        dialog = QuestionDialog(
-            pil_to_pixmap(crop), QCursor.pos(), parent=self.main if self.main.isVisible() else None
-        )
-        if dialog.exec() == QDialog.Accepted and dialog.question():
-            return dialog.question()
-        return None
+        return self.ui.ask_question(crop)
 
     # ------------------------------------------------------------------ 上下文
     def _collect_context(self, pending=None) -> str:
@@ -205,7 +197,7 @@ class Controller(QObject):
         has_video_link = any(part.startswith("【浏览器上下文") for part in parts)
         if not has_video_link:
             try:
-                clipboard = QGuiApplication.clipboard().text().strip()
+                clipboard = self.ui.clipboard_text()
             except Exception:  # noqa: BLE001
                 clipboard = ""
             if clipboard and len(clipboard) <= 2000 and (
@@ -366,15 +358,8 @@ class Controller(QObject):
         self._record_run(sid, "error", "")
 
     def _on_confirmation(self, request_id: str, tool: str, args_json: str) -> None:
-        preview = args_json if len(args_json) <= 500 else args_json[:500] + "…"
-        answer = QMessageBox.question(
-            self.main,
-            "工具需要确认",
-            f"Agent 想执行危险操作：\n\n工具：{tool}\n参数：\n{preview}\n\n允许执行吗？",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No,
-        )
-        self.agent.resolve_confirmation(request_id, answer == QMessageBox.Yes)
+        allow = self.ui.confirm_tool(tool, args_json)
+        self.agent.resolve_confirmation(request_id, allow)
 
     # ------------------------------------------------------------------ 笔记
     def create_note_from_message(self, title: str, content: str) -> None:
@@ -438,8 +423,7 @@ class Controller(QObject):
 
     # ------------------------------------------------------------------ 其他
     def open_settings(self) -> None:
-        dialog = SettingsDialog(self.config, parent=self.main)
-        if dialog.exec():
+        if self.ui.open_settings():
             self.toast.emit("设置已保存")
             self.settings_changed.emit()
 

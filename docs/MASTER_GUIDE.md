@@ -66,6 +66,7 @@ Study-AI/
 | `permissions.py` | PermissionPolicy、工具白名单 | 权限 | ★★★ |
 | `emotion_learning.py` | OpenAlex 情感/主题学习 | 联网学习 | ★★ |
 | `admin_tools.py` | 管理员对话工具 | 培养 | ★★★ |
+| `services/workspace_data.py` | UI 数据服务边界 | 界面数据 | ★★★ |
 | `hotkey.py` | `HotkeyManager` 线程、Win32 热键 | 全局热键 | ★★ |
 | `llm.py` | `DeepSeekClient`、`chat_with_tools`、`stream_chat`、图片编码 | LLM 客户端 | ★★★ |
 | `memory.py` | `MemoryManager`：检索、注入、整理、合并 | 长期记忆 | ★★ |
@@ -82,6 +83,7 @@ Study-AI/
 | `login_dialog.py` | 登录/注册 | 账号 | ★★★ |
 | `profile_pane.py` | 个人主页 | 账号 | ★★ |
 | `cultivation_pane.py` | 管理员培养舱 | 培养 | ★★★ |
+| `controller_ui.py` | Controller 的 Qt 交互适配器 | 交互 | ★★★ |
 | `main_window.py` | `_TitleBar`、`_Composer`、`MainWindow`、页面栈、信号 | 主界面 | ★★★ |
 | `notes_pane.py` | 笔记列表 + 编辑器 + 自动保存/导出 | 笔记页 | ★★ |
 | `memory_pane.py` | 记忆卡片、启停/编辑/删除/整理 | 记忆页 | ★★ |
