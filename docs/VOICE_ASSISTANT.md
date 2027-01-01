@@ -2,6 +2,17 @@
 
 > 2027-01-01  
 > 可行性分析见 [VOICE_ASSISTANT_FEASIBILITY.md](VOICE_ASSISTANT_FEASIBILITY.md)。  
+## 当前收尾状态（2027-01-01）
+
+**语音模块暂未通过真实麦克风验收；不能对外宣称“随时唤醒已交付”。**
+
+- 已通过：文本命令、白名单、确认、审计、TTS、B站浏览器兜底打开、生成音频的 VAD→ASR→执行器模拟链路
+- 未通过：真实麦克风仍无有效结果；用户最后反馈“还是不行”
+- 当前保存配置：`enabled=false`、`input_device="1"`、`vad_threshold=0.04`、`local_asr_model="tiny"`、`wake_engine="porcupine"` 但无 AccessKey/关键词
+- 没有自定义“你好助手”唤醒模型；OpenWakeWord/Porcupine/webrtcvad/pycaw/pyautogui/pyperclip/keyboard 未验证/未安装
+- 语音侧边栏是实验性入口，不自动启动，不影响学习功能
+- 继续排查所需：Windows 麦克风设置、侧边栏「测试麦克风」的 RMS/百分比、`data/users/<id>/voice/voice_events.jsonl` 最后事件；先证明麦克风有有效电平
+
 > 本模块是**可选独立进程**，不默认启动，不修改现有学习对话、笔记、记忆功能。
 
 ## 语音控制侧边栏
