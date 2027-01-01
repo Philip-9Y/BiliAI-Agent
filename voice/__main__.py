@@ -68,7 +68,13 @@ def _confirm_prompt(intent) -> bool:
     return answer in {"y", "yes", "是"}
 
 
-def _build_audio_loop(config: VoiceConfig, controller: VoiceController, on_state=None, manual: bool = False):
+def _build_audio_loop(
+    config: VoiceConfig,
+    controller: VoiceController,
+    on_state=None,
+    manual: bool = False,
+    on_transcript=None,
+):
     from voice.asr import build_asr
     from voice.audio import SoundDeviceMicrophone, build_vad, build_wake_detector
     from voice.controller import VoiceLoop
@@ -77,7 +83,10 @@ def _build_audio_loop(config: VoiceConfig, controller: VoiceController, on_state
     detector = None if manual else build_wake_detector(config)
     vad = build_vad(config)
     asr = build_asr(config)
-    return VoiceLoop(source, detector, vad, asr, controller, config, on_state=on_state)
+    return VoiceLoop(
+        source, detector, vad, asr, controller, config,
+        on_state=on_state, on_transcript=on_transcript,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -140,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
                 controller,
                 on_state=lambda state: print(f"[语音状态] {state}", flush=True),
                 manual=args.manual,
+                on_transcript=lambda text: print(f"[识别] {text}", flush=True),
             )
             result = loop.run_once(stop_event)
             if result is None:

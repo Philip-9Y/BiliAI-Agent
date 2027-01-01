@@ -60,6 +60,7 @@ class VoiceLoop:
         controller: VoiceController,
         config: VoiceConfig,
         on_state=None,
+        on_transcript=None,
     ) -> None:
         self.source = source
         self.wake = wake_detector
@@ -68,6 +69,7 @@ class VoiceLoop:
         self.controller = controller
         self.config = config
         self.on_state = on_state or (lambda _state: None)
+        self.on_transcript = on_transcript or (lambda _text: None)
 
     def _frame(self):
         frame = self.source.read()
@@ -131,6 +133,7 @@ class VoiceLoop:
         if not text:
             self.on_state("wake")
             return None
+        self.on_transcript(text)
         self.on_state("executing")
         result = self.controller.handle_text(text)
         self.on_state("wake")
