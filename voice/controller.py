@@ -108,6 +108,7 @@ class VoiceLoop:
         speech_started = False
         silence_ms = 0
         block_ms = 80
+        max_frames = max(1, int(10000 / block_ms))
         while not stop_event.is_set():
             frame = self._frame()
             self._emit_level(frame)
@@ -116,6 +117,8 @@ class VoiceLoop:
                 speech_started = True
                 silence_ms = 0
                 frames.append(np.asarray(frame, dtype="float32").reshape(-1))
+                if len(frames) >= max_frames:
+                    break
             elif speech_started:
                 silence_ms += block_ms
                 if silence_ms >= self.config.vad_silence_ms:

@@ -145,7 +145,7 @@ class VoicePane(QWidget):
         self.threshold_spin.setRange(0.1, 0.99)
         self.threshold_spin.setSingleStep(0.05)
         self.vad_spin = QDoubleSpinBox()
-        self.vad_spin.setRange(0.001, 0.2)
+        self.vad_spin.setRange(0.005, 0.2)
         self.vad_spin.setSingleStep(0.005)
         self.vad_spin.setDecimals(3)
         self.silence_spin = QSpinBox()
@@ -270,8 +270,8 @@ class VoicePane(QWidget):
         cfg.cloud_asr_key = self.cloud_key_edit.text().strip()
         cfg.tts_enabled = self.tts_check.isChecked()
         cfg.tts_rate = int(self.tts_rate_spin.value())
-        selected_device = self.device_combo.currentText()
-        cfg.input_device = "" if selected_device in {"系统默认", "未检测到输入设备（点击刷新）"} else selected_device
+        selected_device = self.device_combo.currentData()
+        cfg.input_device = str(selected_device or "")
         cfg.save()
 
     def save_settings(self) -> None:
@@ -281,19 +281,23 @@ class VoicePane(QWidget):
 
     def refresh_devices(self) -> None:
         self.device_combo.clear()
-        self.device_combo.addItem("系统默认")
-        names = self.service.list_input_devices()
-        for name in names:
-            self.device_combo.addItem(name)
-        if not names:
-            self.device_combo.addItem("未检测到输入设备（点击刷新）")
-        wanted = self.service.config.input_device
+        self.device_combo.addItem("系统默认", "")
+        choices = self.service.list_input_device_choices()
+        for index, label in choices:
+            self.device_combo.addItem(label, str(index))
+        if not choices:
+            self.device_combo.addItem("未检测到输入设备（点击刷新）", "")
+        wanted = str(self.service.config.input_device or "").strip()
         if wanted:
-            index = self.device_combo.findText(wanted)
-            if index < 0:
-                self.device_combo.addItem(wanted)
-                index = self.device_combo.findText(wanted)
-            self.device_combo.setCurrentIndex(index)
+            index = self.device_combo.findData(wanted)
+            if index < 0 and not wanted.isdigit():
+                # Migrate old configs that stored an ambiguous device name.
+                for i in range(self.device_combo.count()):
+                    if wanted in self.device_combo.itemText(i):
+                        index = i
+                        break
+            if index >= 0:
+                self.device_combo.setCurrentIndex(index)
 
     def start_wake(self) -> None:
         self._save_fields()

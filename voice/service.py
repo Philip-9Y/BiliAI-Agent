@@ -58,6 +58,48 @@ class VoiceService:
     def _set_level(self, rms: float) -> None:
         self.mic_rms = float(rms)
 
+    def _resolve_device(self):
+        """Resolve config input_device to a unique sounddevice index.
+
+        Device names can repeat (MME/DirectSound/WASAPI); pass the integer id
+        rather than a name so sounddevice never raises "Multiple input devices".
+        """
+        value = str(self.config.input_device or "").strip()
+        if not value:
+            return None
+        try:
+            return int(value)
+        except ValueError:
+            pass
+        try:
+            import sounddevice as sd
+
+            matches = [
+                int(i)
+                for i, device in enumerate(sd.query_devices())
+                if int(device.get("max_input_channels") or 0) > 0
+                and str(device.get("name") or "") == value
+            ]
+            return matches[0] if matches else None
+        except Exception:  # noqa: BLE001
+            return None
+
+    @staticmethod
+    def list_input_device_choices() -> list[tuple[int, str]]:
+        try:
+            import sounddevice as sd
+
+            hostapis = sd.query_hostapis()
+            result = []
+            for index, device in enumerate(sd.query_devices()):
+                if int(device.get("max_input_channels") or 0) <= 0:
+                    continue
+                host = hostapis[int(device.get("hostapi") or 0)].get("name") if hostapis else ""
+                result.append((int(index), f"[{index}] {device.get('name')} · {host}"))
+            return result
+        except Exception:  # noqa: BLE001
+            return []
+
     def _build_loop(self, manual: bool):
         from voice.asr import build_asr
         from voice.audio import SoundDeviceMicrophone, build_vad, build_wake_detector
@@ -65,7 +107,7 @@ class VoiceService:
 
         detector = None if manual else build_wake_detector(self.config)
         return VoiceLoop(
-            SoundDeviceMicrophone(device=self.config.input_device or None),
+            SoundDeviceMicrophone(device=self._resolve_device()),
             detector,
             build_vad(self.config),
             build_asr(self.config),
@@ -154,7 +196,7 @@ class VoiceService:
             raise RuntimeError("缺少 sounddevice/numpy，请安装 requirements-voice.txt") from exc
         sample_rate = 16000
         frames = int(sample_rate * max(0.2, min(3.0, seconds)))
-        device = self.config.input_device or None
+        device = self._resolve_device()
         try:
             audio = sd.rec(
                 frames, samplerate=sample_rate, channels=1, dtype="float32", device=device

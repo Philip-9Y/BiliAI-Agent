@@ -359,3 +359,24 @@ Porcupine 需要 access_key 与自定义 keyword_path
 
 默认本地 ASR 模型现改为 `tiny`（本机已缓存）；`small` 尚未下载。  
 需要更高精度时在「语音」页把本地模型改成 `small`，并等待模型下载完成。
+
+### 第二次测试：设备重名和 VAD 太低
+
+事件日志出现：
+
+```text
+Multiple input devices found for '麦克风阵列 (Realtek(R) Audio)'
+[1] MME, [5] Windows DirectSound, [9] Windows WASAPI
+```
+
+原因是旧配置保存了**设备名称**，而 Windows 同名输入设备有三个；sounddevice 不知道选哪个。  
+已改为保存唯一设备编号（当前用户配置 `input_device="1"`），侧边栏设备列表也显示：
+
+```text
+[1] 麦克风阵列 (Realtek(R) Audio) · MME
+[5] 麦克风阵列 (Realtek(R) Audio) · Windows DirectSound
+```
+
+同时旧配置 `vad_threshold=0.001` 低于环境底噪，VAD 会把环境声当人声，可能一直停在 listening；现已恢复默认 `0.015`，侧边栏最小值也改为 `0.005`。单次录音最长 10 秒，不会无限卡在 listening。
+
+当前麦克风实测：设备可打开；一次 0.6 秒采样 RMS 可能接近 `0.000015`（当时没有有效人声），需要你说话时点「测试麦克风」看电平是否明显升高。
