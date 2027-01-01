@@ -33,6 +33,7 @@ class VoicePane(QWidget):
         super().__init__(parent)
         self.service = service
         self._seen_result = None
+        self._notice = ""
         self._poller = QTimer(self)
         self._poller.setInterval(200)
         self._poller.timeout.connect(self._refresh_status)
@@ -92,9 +93,16 @@ class VoicePane(QWidget):
         self.last_label = QLabel("")
         self.last_label.setObjectName("Muted")
         self.last_label.setWordWrap(True)
+        self.mic_level_label = QLabel("麦克风电平：未检测")
+        self.mic_level_label.setObjectName("Muted")
+        self.transcript_label = QLabel("最近识别：尚未识别")
+        self.transcript_label.setObjectName("Muted")
+        self.transcript_label.setWordWrap(True)
         status_layout.addWidget(self.status_label)
         status_layout.addWidget(self.error_label)
         status_layout.addWidget(self.last_label)
+        status_layout.addWidget(self.mic_level_label)
+        status_layout.addWidget(self.transcript_label)
 
         buttons = QHBoxLayout()
         self.start_btn = QPushButton("开始唤醒")
@@ -109,7 +117,10 @@ class VoicePane(QWidget):
         self.tts_btn = QPushButton("测试语音反馈")
         self.tts_btn.setObjectName("Ghost")
         self.tts_btn.clicked.connect(self.test_tts)
-        for button in (self.start_btn, self.stop_btn, self.manual_btn, self.tts_btn):
+        self.mic_test_btn = QPushButton("测试麦克风")
+        self.mic_test_btn.setObjectName("Ghost")
+        self.mic_test_btn.clicked.connect(self.test_microphone)
+        for button in (self.start_btn, self.stop_btn, self.manual_btn, self.tts_btn, self.mic_test_btn):
             buttons.addWidget(button)
         buttons.addStretch(1)
         status_layout.addLayout(buttons)
@@ -259,6 +270,8 @@ class VoicePane(QWidget):
         cfg.cloud_asr_key = self.cloud_key_edit.text().strip()
         cfg.tts_enabled = self.tts_check.isChecked()
         cfg.tts_rate = int(self.tts_rate_spin.value())
+        selected_device = self.device_combo.currentText()
+        cfg.input_device = "" if selected_device in {"系统默认", "未检测到输入设备（点击刷新）"} else selected_device
         cfg.save()
 
     def save_settings(self) -> None:
@@ -268,13 +281,41 @@ class VoicePane(QWidget):
 
     def refresh_devices(self) -> None:
         self.device_combo.clear()
+        self.device_combo.addItem("系统默认")
         names = self.service.list_input_devices()
-        self.device_combo.addItems(names or ["未检测到输入设备（点击刷新）"])
+        for name in names:
+            self.device_combo.addItem(name)
+        if not names:
+            self.device_combo.addItem("未检测到输入设备（点击刷新）")
+        wanted = self.service.config.input_device
+        if wanted:
+            index = self.device_combo.findText(wanted)
+            if index < 0:
+                self.device_combo.addItem(wanted)
+                index = self.device_combo.findText(wanted)
+            self.device_combo.setCurrentIndex(index)
 
     def start_wake(self) -> None:
         self._save_fields()
-        self.service.config.enabled = True
-        self.service.config.save()
+        cfg = self.service.config
+        if cfg.wake_engine == "porcupine":
+            if not cfg.porcupine_access_key or not cfg.porcupine_keyword_path:
+                self._notice = (
+                    "无法开始唤醒：Porcupine 需要 AccessKey 和自定义中文 .ppn 关键词。"
+                    "没有模型时请点「手动听一次」。"
+                )
+                self.error_label.setText(self._notice)
+                return
+        elif not cfg.wake_model_path:
+            self._notice = (
+                "无法开始唤醒：请先填写自定义“你好助手”的 OpenWakeWord 模型路径。"
+                "没有模型时请点「手动听一次」。"
+            )
+            self.error_label.setText(self._notice)
+            return
+        self._notice = ""
+        cfg.enabled = True
+        cfg.save()
         self.service.start_wake()
         self._refresh_status()
 
@@ -296,9 +337,26 @@ class VoicePane(QWidget):
         self._save_fields()
         try:
             self.service.test_tts("语音控制测试")
-            self.last_label.setText("TTS 调用完成。")
+            self._notice = "TTS 调用完成。"
+            self.last_label.setText(self._notice)
         except Exception as exc:  # noqa: BLE001
-            self.error_label.setText(f"TTS 失败：{exc}")
+            self._notice = f"TTS 失败：{exc}"
+            self.error_label.setText(self._notice)
+
+    def test_microphone(self) -> None:
+        try:
+            info = self.service.probe_microphone(1.0)
+            self.mic_level_label.setText(
+                f"麦克风电平：{info['percent']:.1f}% / RMS {info['rms']:.4f} / "
+                f"峰值 {info['peak']:.3f}（{info['device']}，{info['seconds']:.1f}s）"
+            )
+            self.error_label.setText("")
+            self._notice = "麦克风测试完成：说话时电平应明显升高；一直为 0 或报错请换输入设备或检查系统麦克风权限。"
+            self.last_label.setText(self._notice)
+        except Exception as exc:  # noqa: BLE001
+            self.mic_level_label.setText("麦克风电平：测试失败")
+            self._notice = f"麦克风失败：{exc}"
+            self.error_label.setText(self._notice)
 
     def refresh_audit(self) -> None:
         rows = self.service.audit_tail(20)
@@ -325,7 +383,13 @@ class VoicePane(QWidget):
             "error": "启动失败",
         }
         self.status_label.setText("状态：" + labels.get(state, state))
-        self.error_label.setText(f"错误：{self.service.error}" if self.service.error else "")
+        self.error_label.setText(f"错误：{self.service.error}" if self.service.error else self._notice)
+        self.mic_level_label.setText(
+            f"麦克风实时电平：{min(100.0, self.service.mic_rms / 0.15 * 100):.0f}% "
+            f"(RMS {self.service.mic_rms:.4f})"
+        )
+        transcript = getattr(self.service, "last_transcript", "")
+        self.transcript_label.setText("最近识别：" + (transcript or "尚未识别"))
         result = self.service.last_result
         if result is not None and result is not self._seen_result:
             self._seen_result = result

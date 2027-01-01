@@ -301,3 +301,61 @@ python -m pyflakes ... voice
 ## 安装包说明
 
 当前语音 MVP 是**源码可选模块**，真实音频依赖（OpenWakeWord/Porcupine、faster-whisper、pyttsx3 等）不随学习版安装包分发；需要在源码环境安装 `requirements-voice.txt` 后使用。无需这些依赖时，`--text-command --dry-run --confirm --no-tts` 可直接验收。
+
+## 常见问题：没反应 / 看不到听到什么
+
+### 点「开始唤醒」没反应
+
+实际保存的配置是：
+
+```text
+enabled = true
+wake_engine = porcupine
+porcupine_access_key = ""
+porcupine_keyword_path = ""
+```
+
+所以之前启动唤醒时抛的是：
+
+```text
+Porcupine 需要 access_key 与自定义 keyword_path
+```
+
+这不是麦克风没听到，而是**唤醒模型配置不完整，唤醒循环没有进入 listening**。  
+现已修复：
+
+- 点「开始唤醒」前先校验 AccessKey/关键词/OpenWakeWord 模型路径，不完整直接显示错误
+- 错误信息保留在侧边栏，不再一闪而过
+- 当前保存配置已把 `enabled` 关掉，并把 `local_asr_model` 从 `small` 改为已缓存的 `tiny`
+- 没有唤醒模型时请先点「手动听一次」
+
+### 看不到是否听到
+
+侧边栏状态卡现在显示：
+
+```text
+状态：待命 / 请说话 / 识别中 / 执行中 / 启动失败
+错误：...
+麦克风实时电平：xx% (RMS ...)
+最近识别：...
+```
+
+顶部「测试麦克风」按钮会录 1 秒，返回电平、RMS、峰值和设备名。  
+「语音数据目录」里的 `voice_events.jsonl` 会记录 state / error / asr_result 事件。
+
+### 测试麦克风时电平接近 0
+
+本机实测默认输入和 Realtek 麦克风阵列 RMS 都只有约 `0.000015`（接近底噪），这表示当前系统没有收到有效人声。  
+请检查：
+
+1. 侧边栏设备选 `麦克风阵列 (Realtek(R) Audio)` 再点「测试麦克风」
+2. 笔记本键盘/耳机线控是否物理静音
+3. Windows 设置 → 隐私和安全性 → 麦克风 → 允许桌面应用访问麦克风
+4. Windows 声音设置里输入设备和输入音量
+
+代码已经能打开设备，但电平必须由你说话验证。
+
+### 默认模型说明
+
+默认本地 ASR 模型现改为 `tiny`（本机已缓存）；`small` 尚未下载。  
+需要更高精度时在「语音」页把本地模型改成 `small`，并等待模型下载完成。

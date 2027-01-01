@@ -41,7 +41,8 @@ class VoiceConfig:
     vad_threshold: float = 0.015
     vad_silence_ms: int = 800
     asr_provider: str = "local"  # local | cloud | hybrid
-    local_asr_model: str = "small"
+    local_asr_model: str = "tiny"
+    input_device: str = ""
     cloud_asr_url: str = ""
     cloud_asr_key: str = ""
     tts_enabled: bool = True
@@ -74,6 +75,7 @@ class VoiceConfig:
             "vad_silence_ms": self.vad_silence_ms,
             "asr_provider": self.asr_provider,
             "local_asr_model": self.local_asr_model,
+            "input_device": self.input_device,
             "cloud_asr_url": self.cloud_asr_url,
             # 不把云端 Key 写到日志；配置文件仍按本机私有保存
             "cloud_asr_key": self.cloud_asr_key,
@@ -98,8 +100,9 @@ class VoiceConfig:
         for key in (
             "enabled", "wake_word", "wake_threshold", "wake_model_path", "wake_engine",
             "porcupine_access_key", "porcupine_keyword_path", "vad_threshold",
-            "vad_silence_ms", "asr_provider", "local_asr_model", "cloud_asr_url",
-            "cloud_asr_key", "tts_enabled", "tts_rate", "command_timeout_s", "dry_run",
+            "vad_silence_ms", "asr_provider", "local_asr_model", "input_device",
+            "cloud_asr_url", "cloud_asr_key", "tts_enabled", "tts_rate",
+            "command_timeout_s", "dry_run",
         ):
             if key in payload:
                 setattr(config, key, payload[key])

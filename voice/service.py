@@ -27,6 +27,9 @@ class VoiceService:
         self.state = "idle"
         self.error = ""
         self.last_result = None
+        self.last_transcript = ""
+        self.mic_rms = 0.0
+        self.events = AuditLog(config.audio_log_path)
         self._stop = None
         self._thread = None
         self._lock = threading.RLock()
@@ -37,11 +40,23 @@ class VoiceService:
     def _set_state(self, state: str) -> None:
         with self._lock:
             self.state = state
+        self.events.write("state", state=state)
 
     def _set_error(self, exc: BaseException) -> None:
+        text = str(exc)
+        if isinstance(exc, OSError) or "AudioUnavailable" in type(exc).__name__:
+            text = f"音频未就绪：{text}"
         with self._lock:
-            self.error = str(exc)
+            self.error = text
             self.state = "error"
+        self.events.write("error", error=text)
+
+    def _set_transcript(self, text: str) -> None:
+        self.last_transcript = text or ""
+        self.events.write("asr_result", text_length=len(self.last_transcript), text=self.last_transcript)
+
+    def _set_level(self, rms: float) -> None:
+        self.mic_rms = float(rms)
 
     def _build_loop(self, manual: bool):
         from voice.asr import build_asr
@@ -50,13 +65,15 @@ class VoiceService:
 
         detector = None if manual else build_wake_detector(self.config)
         return VoiceLoop(
-            SoundDeviceMicrophone(),
+            SoundDeviceMicrophone(device=self.config.input_device or None),
             detector,
             build_vad(self.config),
             build_asr(self.config),
             self.controller,
             self.config,
             on_state=self._set_state,
+            on_transcript=self._set_transcript,
+            on_level=self._set_level,
         )
 
     def start_wake(self) -> None:
@@ -111,11 +128,51 @@ class VoiceService:
                 self.state = "idle"
 
     def autostart(self) -> None:
-        if self.config.enabled:
-            self.start_wake()
+        if not self.config.enabled:
+            return
+        if self.config.wake_engine == "porcupine" and (
+            not self.config.porcupine_access_key or not self.config.porcupine_keyword_path
+        ):
+            self._set_error(RuntimeError("已保存的 Porcupine 唤醒配置不完整，请填写 AccessKey/关键词路径，或改用手动听一次"))
+            return
+        if self.config.wake_engine == "openwakeword" and not self.config.wake_model_path:
+            self._set_error(RuntimeError("已保存的 OpenWakeWord 配置缺少“你好助手”模型路径，请补齐后重试，或改用手动听一次"))
+            return
+        self.start_wake()
 
     def test_tts(self, text: str = "语音反馈测试") -> None:
         build_speaker(self.config.tts_enabled, self.config.tts_rate).speak(text)
+
+    def probe_microphone(self, seconds: float = 0.8) -> dict:
+        """录一小段音频计算 RMS；由侧边栏「测试麦克风」按钮调用。"""
+        if self._thread is not None and self._thread.is_alive():
+            raise RuntimeError("语音循环正在运行，请先点停止再测试麦克风")
+        try:
+            import sounddevice as sd
+            import numpy as np
+        except ImportError as exc:
+            raise RuntimeError("缺少 sounddevice/numpy，请安装 requirements-voice.txt") from exc
+        sample_rate = 16000
+        frames = int(sample_rate * max(0.2, min(3.0, seconds)))
+        device = self.config.input_device or None
+        try:
+            audio = sd.rec(
+                frames, samplerate=sample_rate, channels=1, dtype="float32", device=device
+            )
+            sd.wait()
+        except Exception as exc:  # noqa: BLE001
+            raise RuntimeError(f"麦克风打不开：{exc}") from exc
+        samples = np.asarray(audio, dtype="float32").reshape(-1)
+        rms = float(np.sqrt(np.mean(samples * samples))) if samples.size else 0.0
+        peak = float(np.max(np.abs(samples))) if samples.size else 0.0
+        return {
+            "ok": True,
+            "rms": rms,
+            "peak": peak,
+            "percent": min(100.0, rms / 0.15 * 100.0),
+            "seconds": frames / sample_rate,
+            "device": device or "系统默认",
+        }
 
     @staticmethod
     def list_input_devices() -> list[str]:

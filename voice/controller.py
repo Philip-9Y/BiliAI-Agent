@@ -61,6 +61,7 @@ class VoiceLoop:
         config: VoiceConfig,
         on_state=None,
         on_transcript=None,
+        on_level=None,
     ) -> None:
         self.source = source
         self.wake = wake_detector
@@ -70,6 +71,16 @@ class VoiceLoop:
         self.config = config
         self.on_state = on_state or (lambda _state: None)
         self.on_transcript = on_transcript or (lambda _text: None)
+        self.on_level = on_level or (lambda _rms: None)
+
+    def _emit_level(self, frame) -> None:
+        try:
+            import numpy as np
+
+            samples = np.asarray(frame, dtype="float32").reshape(-1)
+            self.on_level(float(np.sqrt(np.mean(samples * samples))) if samples.size else 0.0)
+        except Exception:  # noqa: BLE001
+            pass
 
     def _frame(self):
         frame = self.source.read()
@@ -82,6 +93,7 @@ class VoiceLoop:
     def wait_for_wake(self, stop_event: threading.Event):
         while not stop_event.is_set():
             frame = self._frame()
+            self._emit_level(frame)
             try:
                 if self.wake.predict(frame):
                     return frame
@@ -98,6 +110,7 @@ class VoiceLoop:
         block_ms = 80
         while not stop_event.is_set():
             frame = self._frame()
+            self._emit_level(frame)
             is_speech = self.vad.is_speech(frame)
             if is_speech:
                 speech_started = True

@@ -9,6 +9,10 @@ from typing import Protocol
 
 from voice.config import VoiceConfig
 
+# This environment can reach the HF mirror more reliably than huggingface.co;
+# users may override HF_ENDPOINT explicitly.
+os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
+
 
 class ASRProvider(Protocol):
     def transcribe(self, audio, sample_rate: int = 16000) -> str: ...

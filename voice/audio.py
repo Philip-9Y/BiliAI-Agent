@@ -14,16 +14,20 @@ class AudioUnavailable(RuntimeError):
 
 
 class SoundDeviceMicrophone:
-    def __init__(self, sample_rate: int = 16000, block_ms: int = 80) -> None:
+    def __init__(self, sample_rate: int = 16000, block_ms: int = 80, device=None) -> None:
         self.sample_rate = sample_rate
         self.blocksize = int(sample_rate * block_ms / 1000)
+        self.device = device or None
 
     def read(self):
         try:
             import sounddevice as sd
         except ImportError as exc:
             raise AudioUnavailable("缺少 sounddevice，请安装 requirements-voice.txt") from exc
-        return sd.rec(self.blocksize, samplerate=self.sample_rate, channels=1, dtype="float32")
+        return sd.rec(
+            self.blocksize, samplerate=self.sample_rate, channels=1, dtype="float32",
+            device=self.device,
+        )
 
     @staticmethod
     def wait():
