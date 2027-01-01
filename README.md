@@ -276,6 +276,7 @@ python -m voice --tray   # 真实音频需先安装 requirements-voice.txt 和�
 ```
 
 MVP 命令：打开白名单应用、调音量、截图、输入文本、查状态。  
+“打开哔哩哔哩 / B站”会优先启动本机客户端；客户端启动失败时回退浏览器打开 `bilibili.com`。  
 敏感命令必须确认；`run_script`/任意 shell 不在白名单；每次操作写 `data/voice/audit.jsonl`。
 
 详见 [语音助手文档](docs/VOICE_ASSISTANT.md) 和 [可行性分析](docs/VOICE_ASSISTANT_FEASIBILITY.md)。

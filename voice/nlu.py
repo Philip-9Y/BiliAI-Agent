@@ -61,8 +61,24 @@ class RuleIntentParser:
         if not raw:
             return None
         normalized = raw.strip(" \t\r\n。.!！?？")
-        # 去掉常见礼貌前缀
-        normalized = re.sub(r"^(?:请|帮我|麻烦|小助手|助手)[，,\s]*", "", normalized)
+        # 去掉常见礼貌前缀，允许多层“让助手帮我……”
+        prefix = re.compile(r"^(?:请|帮我|麻烦|小助手|助手|让助手|让零|零|你|给我)[，,\s]*")
+        while True:
+            stripped = prefix.sub("", normalized)
+            if stripped == normalized:
+                break
+            normalized = stripped
+
+        # “打开打开哔哩哔哩”这种重复动词只保留一个
+        while True:
+            first = re.match(r"^(打开|启动|开启|运行)\s*", normalized)
+            if not first:
+                break
+            rest = normalized[first.end():]
+            if rest.startswith(("打开", "启动", "开启", "运行", "开一下")):
+                normalized = rest
+                continue
+            break
 
         if re.search(r"(截图|截屏|屏幕截图|截个图)", normalized):
             return CommandIntent("screenshot", confidence=0.96)

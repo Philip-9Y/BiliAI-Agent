@@ -20,6 +20,13 @@ from voice.nlu import ALLOWED_COMMANDS
 
 LOGGER = logging.getLogger("voice.executor")
 
+APP_URLS = {
+    "哔哩哔哩": "https://www.bilibili.com",
+    "B站": "https://www.bilibili.com",
+    "b站": "https://www.bilibili.com",
+    "哔哩": "https://www.bilibili.com",
+}
+
 
 class AuditLog:
     def __init__(self, path: Path) -> None:
@@ -72,7 +79,17 @@ class SystemAdapter:
         )
         if not target:
             raise PermissionError(f"应用不在白名单：{app}")
-        subprocess.Popen([target], shell=False)
+        process = subprocess.Popen([target], shell=False)
+        time.sleep(0.8)
+        if process.poll() is not None:
+            # 本机 B 站客户端可能立即退出（安装/账号/显卡环境）；有官网入口时用浏览器兜底
+            url = APP_URLS.get(app)
+            if url:
+                import webbrowser
+
+                if webbrowser.open(url):
+                    return True, f"客户端未启动（exit {process.returncode}），已在浏览器打开：{url}"
+            raise RuntimeError(f"应用启动后立即退出（exit {process.returncode}）：{app}")
         return True, f"已打开：{app}"
 
     @staticmethod

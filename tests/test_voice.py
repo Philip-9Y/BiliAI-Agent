@@ -30,6 +30,7 @@ class VoiceNluTest(unittest.TestCase):
         parser = RuleIntentParser()
         self.assertEqual(parser.parse("打开记事本").name, "open_app")
         self.assertEqual(parser.parse("打开记事本").args["app"], "记事本")
+        self.assertEqual(parser.parse("让助手帮我打开打开哔哩哔哩").args["app"], "哔哩哔哩")
         self.assertEqual(parser.parse("把音量调到 50%").args, {"level": 50})
         self.assertTrue(parser.parse("截图").name == "screenshot")
         self.assertEqual(parser.parse("输入文本：你好").args["text"], "你好")

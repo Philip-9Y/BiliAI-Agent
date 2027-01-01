@@ -8,6 +8,26 @@ from pathlib import Path
 from core.config import APP_DIR
 
 
+def _default_allowed_apps() -> dict[str, str]:
+    apps = {
+        "记事本": "notepad.exe",
+        "计算器": "calc.exe",
+        "资源管理器": "explorer.exe",
+        "文件管理器": "explorer.exe",
+        "画图": "mspaint.exe",
+    }
+    # 本机安装的哔哩哔哩桌面客户端；不是所有机器都有，因此存在才注册。
+    for candidate in (
+        Path(r"C:\Program Files\bilibili\哔哩哔哩.exe"),
+        Path(r"C:\Program Files (x86)\bilibili\哔哩哔哩.exe"),
+    ):
+        if candidate.exists():
+            for alias in ("哔哩哔哩", "B站", "b站", "哔哩"):
+                apps[alias] = str(candidate)
+            break
+    return apps
+
+
 @dataclass
 class VoiceConfig:
     data_dir: Path = field(default_factory=lambda: APP_DIR / "data" / "voice")
@@ -29,15 +49,7 @@ class VoiceConfig:
     confirm_commands: frozenset[str] = frozenset(
         {"open_app", "volume_set", "screenshot", "type_text"}
     )
-    allowed_apps: dict[str, str] = field(
-        default_factory=lambda: {
-            "记事本": "notepad.exe",
-            "计算器": "calc.exe",
-            "资源管理器": "explorer.exe",
-            "画图": "mspaint.exe",
-            "文件管理器": "explorer.exe",
-        }
-    )
+    allowed_apps: dict[str, str] = field(default_factory=_default_allowed_apps)
     dry_run: bool = False
 
     def ensure_dirs(self) -> None:

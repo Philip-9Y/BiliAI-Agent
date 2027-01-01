@@ -40,7 +40,7 @@ def check_dependencies() -> int:
         "唤醒词": ["openwakeword", "pvporcupine"],
         "VAD": ["webrtcvad"],
         "本地 ASR": ["faster_whisper"],
-        "TTS": ["pyttsx3"],
+        "TTS（SAPI COM / pyttsx3）": ["win32com", "pyttsx3"],
         "GUI 自动化": ["pyautogui", "pyperclip", "pycaw", "keyboard"],
     }
     print(f"Python {sys.version.split()[0]}")

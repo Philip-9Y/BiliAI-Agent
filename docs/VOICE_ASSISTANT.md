@@ -97,6 +97,44 @@ sounddevice 麦克风
 
 本项目未附带现成中文唤醒权重；没有模型时不假装可用。
 
+## 本机实测记录（2027-01-01）
+
+本机安装路径：`C:\Program Files\bilibili\哔哩哔哩.exe`。
+
+在当前环境执行：
+
+```powershell
+python -m voice --text-command "让助手帮我打开打开哔哩哔哩" --confirm --no-tts --data-dir "$env:TEMP\voice_bili_actual2"
+```
+
+结果：
+
+```text
+成功：客户端未启动（exit 0），已在浏览器打开：https://www.bilibili.com
+```
+
+B 站桌面客户端在当前环境启动后立即退出（exit 0），因此执行器自动回退到浏览器打开官网；浏览器进程已启动。  
+如果客户端可正常启动，则优先打开桌面客户端。
+
+TTS：
+
+```powershell
+python -m voice --text-command "查状态" --data-dir "$env:TEMP\voice_tts_test"
+```
+
+已通过 Windows SAPI COM（pywin32）调用语音合成；若 SAPI COM 不可用，自动回退到 PowerShell System.Speech，再失败才回退控制台。  
+`--check` 中 `win32com` 为 OK 表示 TTS 主路径可用；`pyttsx3` 只是备选依赖。
+
+当前环境依赖状态：
+
+```text
+sounddevice / numpy：已安装
+win32com SAPI TTS：可用
+openwakeword / Porcupine / faster-whisper / webrtcvad / pycaw / pyautogui：尚未安装或未验证
+```
+
+因此“你好助手”真实唤醒和真实语音识别尚未实测；文本命令执行、真实打开 B 站（浏览器回退）、TTS 已验证。
+
 ## 5. 架构图
 
 ```text
