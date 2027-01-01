@@ -1,0 +1,208 @@
+# Study-AI 语音电脑助手 MVP
+
+> 2027-01-01  
+> 可行性分析见 [VOICE_ASSISTANT_FEASIBILITY.md](VOICE_ASSISTANT_FEASIBILITY.md)。  
+> 本模块是**可选独立进程**，不默认启动，不修改现有学习对话、笔记、记忆功能。
+
+## 1. 先看结论（大白话）
+
+| 问题 | 大白话 | 技术关键词 | 结论 |
+| --- | --- | --- | --- |
+| 能不能做 | 能，先做文字模拟验收 | 白名单命令、Function Calling | **能做** |
+| 麦克风唤醒 | 可以，但要有音频依赖和中文唤醒模型 | OpenWakeWord/Porcupine、VAD | **暂缓到第二阶段** |
+| 中文“你好助手” | 不是现成通用模型词 | 自定义唤醒词训练/授权 | **换方案：先按键/文本，或训练模型** |
+| 任意 shell | 危险且不可控 | 禁止 subprocess shell=True、禁止动态脚本 | **禁止** |
+| 真实延迟验收 | 现在没有麦克风/模型，不能假装测过 | 录音集、端到端时延、误唤醒率 | **需真实设备复测** |
+
+## 2. MVP 能做什么
+
+```text
+文本模式：
+  打开记事本 / 计算器 / 资源管理器 / 画图
+  把音量调到 50% / 静音 / 取消静音
+  截图
+  输入文本：你好
+  查状态
+```
+
+默认要求确认的命令：
+
+```text
+open_app
+volume_set
+screenshot
+type_text
+```
+
+`query_status` 只读查询，不要求确认。  
+未注册的 `run_script` 和未知应用一律拒绝。
+
+## 3. 快速运行
+
+```powershell
+cd "D:\deepseek harness workplace\usually\Study-AI"
+
+# 检查可选依赖（不会安装，不会说话）
+python -m voice --check
+
+# 只用文本模拟语音，不产生真实操作
+python -m voice --text-command "打开记事本" --dry-run --confirm --no-tts
+
+python -m voice --text-command "把音量调到 50%" --dry-run --confirm --no-tts
+python -m voice --text-command "截图" --dry-run --confirm --no-tts
+python -m voice --text-command "输入文本：你好" --dry-run --confirm --no-tts
+python -m voice --text-command "查状态" --dry-run --confirm --no-tts
+
+# 真实执行（会操作电脑；先看确认提示）
+python -m voice --text-command "打开记事本" --confirm
+```
+
+没有 `--confirm` 时，交互终端会询问 `[y/N]`；非交互模式默认拒绝敏感命令。  
+`--json` 输出结构化结果，`--list-commands` 查看白名单。
+
+## 4. 真实音频阶段
+
+```powershell
+# 在新虚拟环境验证兼容性
+pip install -r requirements-voice.txt
+
+# 启动托盘；没有唤醒模型会明确报错
+python -m voice --tray
+```
+
+真实语音链路：
+
+```text
+sounddevice 麦克风
+→ OpenWakeWord/Porcupine 检测“你好助手”
+→ VAD（WebRTC VAD / 能量阈值 fallback）确认有人说话
+→ 静音 800ms 结束
+→ faster-whisper 本地 ASR
+→ 规则 / Function Calling 生成结构化命令
+→ 白名单执行、确认、审计
+→ TTS 反馈
+```
+
+中文“你好助手”需要：
+
+- OpenWakeWord 自定义模型，或
+- Porcupine 自定义中文 `.ppn` + AccessKey。
+
+本项目未附带现成中文唤醒权重；没有模型时不假装可用。
+
+## 5. 架构图
+
+```text
+┌─────────────────────────────────────────────┐
+│ 语音入口（可选独立进程）                     │
+│ 麦克风 / 快捷键 Ctrl+Alt+V / 托盘状态        │
+└────────────────┬────────────────────────────┘
+                 │ PCM 16k
+┌────────────────▼────────────────────────────┐
+│ 音频层 voice/audio.py                        │
+│ OpenWakeWord / Porcupine → VAD → 语音片段     │
+└────────────────┬────────────────────────────┘
+                 │ ndarray / wav path
+┌────────────────▼────────────────────────────┐
+│ ASR voice/asr.py                             │
+│ faster-whisper 本地优先 → 云端兼容接口 fallback│
+└────────────────┬────────────────────────────┘
+                 │ 文本
+┌────────────────▼────────────────────────────┐
+│ 意图 voice/nlu.py                            │
+│ 规则优先 + LLM Function Calling schema        │
+└────────────────┬────────────────────────────┘
+                 │ CommandIntent
+┌────────────────▼────────────────────────────┐
+│ 执行 voice/executor.py                       │
+│ 白名单 → 确认 → 超时 → 日志审计 → Handler      │
+└────────────────┬────────────────────────────┘
+                 │
+┌────────────────▼────────────────────────────┐
+│ Windows 适配（固定 handler）                  │
+│ Popen(shell=False) / pycaw / PIL / pyautogui │
+└─────────────────────────────────────────────┘
+                 │
+         TTS voice/tts.py + 托盘 voice/desktop.py
+```
+
+## 6. 模块划分
+
+| 模块 | 大白话 | 技术关键词 |
+| --- | --- | --- |
+| `voice/config.py` | 配置和默认白名单 | `VoiceConfig` |
+| `voice/models.py` | 命令和结果对象 | `CommandIntent` / `CommandResult` |
+| `voice/nlu.py` | 听懂要干嘛 | 规则 + Function Calling schema |
+| `voice/executor.py` | 门卫 + 执行员 | 白名单、确认、超时、审计 |
+| `voice/controller.py` | 总流程 | `VoiceController` / `VoiceLoop` |
+| `voice/asr.py` | 把声音转文字 | faster-whisper / OpenAI 兼容云端 |
+| `voice/audio.py` | 麦克风、VAD、唤醒词 | sounddevice / OpenWakeWord / Porcupine |
+| `voice/tts.py` | 让电脑说话 | pyttsx3 / Console fallback |
+| `voice/desktop.py` | 托盘、快捷键、状态 | QSystemTrayIcon / keyboard |
+| `tests/test_voice.py` | 文本 MVP 回归 | 不依赖麦克风/网络 |
+
+## 7. 关键代码骨架
+
+```python
+# 规则优先，LLM 只负责兜底
+intent = router.parse("把音量调到 50%")
+# CommandIntent(name="volume_set", args={"level": 50})
+
+# 白名单 + 确认 + 超时 + 审计
+result = CommandExecutor(config, confirm=prompt).execute(intent)
+
+# 真实语音
+loop = VoiceLoop(mic, wake_detector, vad, asr, controller, config)
+loop.run_once(stop_event)
+```
+
+## 8. 安全策略
+
+- 只允许 `ALLOWED_COMMANDS` 五个 MVP 命令；`run_script` 不在 schema。
+- 打开应用只允许 `allowed_apps` 映射到固定可执行文件。
+- `subprocess.Popen(..., shell=False)`；不拼接用户字符串。
+- 敏感命令（打开应用/音量/截图/输入文本）必须确认；默认拒绝。
+- 输入文本、截图等参数日志脱敏；审计写 `data/voice/audit.jsonl`。
+- 保存原始音频默认关闭；只记录事件和耗时。
+- 本地 ASR/TTS 优先；云端 ASR 只有用户显式配置 URL/Key 后才用。
+- 命令有 10 秒超时；失败/超时写日志，无破坏性回滚；`run_script` 后期另行设计 undo。
+- 权限最小化：不提供任意文件、注册表、进程管理、管理员权限提升。
+
+## 9. 开发排期
+
+| 阶段 | 时间 | 交付 |
+| --- | --- | --- |
+| MVP 文本 + 白名单 + 审计 | 已完成 | `voice/`、`tests/test_voice.py` |
+| 音频输入 + VAD + 手动说话 | 1–2 天 | sounddevice、VAD、按键监听 |
+| 本地 faster-whisper | 1 天 | 模型缓存、识别结果 |
+| 自定义唤醒词 | 2–5 天 | 录音、模型、阈值标定 |
+| 云端 ASR 兜底 | 1 天 | 用户显式配置 |
+| TTS + 托盘 + 快捷键 | 1–2 天 | pyttsx3 / tray |
+| 真实评测与调优 | 3–7 天 | 唤醒延迟/准确率/误唤醒报告 |
+
+## 10. 测试验收清单
+
+```text
+[x] 五个文本命令可解析
+[x] 未知命令/run_script 被白名单拒绝
+[x] 敏感命令拒绝确认时不执行
+[x] 确认后 dry-run 成功
+[x] 每次执行写 audit.jsonl
+[x] Function Calling 只接受白名单 schema
+[x] 缺少音频依赖明确报错
+[ ] 真实麦克风唤醒延迟 <1.5s（待真实设备）
+[ ] 100 条命令识别准确率 >90%（待录音集）
+[ ] 静音/噪声误唤醒低（待录音集）
+[ ] 断网基础命令可用（文本模式已可；真实 ASR/TTS 待验证）
+```
+
+当前自动化测试覆盖：
+
+```text
+python -m unittest discover -s tests -t .   # 87 项
+python -m pyflakes ... voice
+```
+
+## 安装包说明
+
+当前语音 MVP 是**源码可选模块**，真实音频依赖（OpenWakeWord/Porcupine、faster-whisper、pyttsx3 等）不随学习版安装包分发；需要在源码环境安装 `requirements-voice.txt` 后使用。无需这些依赖时，`--text-command --dry-run --confirm --no-tts` 可直接验收。

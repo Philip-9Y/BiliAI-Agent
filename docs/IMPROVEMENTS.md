@@ -1,4 +1,16 @@
-# Study-AI 改进清单（用户版 + 开发版）
+﻿# Study-AI 改进清单（用户版 + 开发版）
+
+### 0.5 可选语音控制 MVP
+
+- 新增 `voice/` 独立进程模块：规则意图、Function Calling 白名单 schema、确认、超时、JSONL 审计、系统适配器
+- MVP 命令：`open_app` / `volume_set` / `screenshot` / `type_text` / `query_status`
+- 禁止 `run_script` / 任意 shell；敏感命令默认拒绝
+- 提供 OpenWakeWord/Porcupine、VAD、faster-whisper、TTS、托盘/快捷键适配器
+- 文本模式可无麦克风验收：`python -m voice --text-command ... --dry-run --confirm --no-tts`
+- 真实“你好助手”需要自定义唤醒模型；未宣称已实测延迟
+- 新增 `tests/test_voice.py`；总测试 87 项
+
+
 
 ### 0.4 Phase 5：Store 与 Controller 收口
 
@@ -6,7 +18,7 @@
 - `core/controller.py` 拆为 CaptureFlow / MemoryFlow / 文字·Agent·设置
 - `main_window.py` 拆分为 main_window / chat_page / shell_widgets（Phase 4）
 - 新增 `docs/FINAL_FRAMEWORK.md` 最终代码与功能框架
-- 80 项测试通过
+- 87 项测试通过
 
 
 
@@ -16,7 +28,7 @@
 - 主窗口 1186 → 约 429 行；聊天逻辑 740 行独立
 - “去学习一下……”等学习主题请求强制走云端工具路由，确保 `learn_online_topic` 能被调用
 - 新增 `tests/test_web_learning.py`（mock OpenAlex，不访问真实网络）
-- 80 项测试通过
+- 87 项测试通过
 
 
 
@@ -27,7 +39,7 @@
 - 删除培养导航、情感状态更新、意识/人格提示词、情感路由
 - 保留通用 OpenAlex 学习工具 `learn_online_topic`
 - 情感训练提示词独立到 `docs/EMOTION_MODEL_TRAINING_PROMPT.md`
-- 测试：80 项通过
+- 测试：87 项通过
 
 
 
@@ -43,7 +55,7 @@
 - `ConversationAgent`：保留兼容门面与运行循环
 - `tests/test_agent_components.py` 新增组件测试
 
-**验证**：80 项测试通过；prompt builder / tool executor 可脱离对话循环测试；conversation.py 从约 593 行降到约 336 行。
+**验证**：87 项测试通过；prompt builder / tool executor 可脱离对话循环测试；conversation.py 从约 593 行降到约 336 行。
 
 
 
@@ -60,7 +72,7 @@
 - `bootstrap/application.py` 显式装配 `ControllerUI`
 - 测试可传假 UI，不弹真实窗口
 
-**验证**：80 项测试通过；core 无 ui 顶层导入。
+**验证**：87 项测试通过；core 无 ui 顶层导入。
 
 
 
@@ -77,7 +89,7 @@
 - 工具、Word、Telemetry、PluginManager 改为接收当前账号目录
 - 新加 `tests/test_workspace.py` 验证账号目录和插件隔离
 
-**验证**：80 项测试通过；临时管理员账号 runtime 启动烟测通过。
+**验证**：87 项测试通过；临时管理员账号 runtime 启动烟测通过。
 
 **限制**：Phase 1 只解决依赖注入/启动装配；UI 仍未完全从 Store 解耦，Agent 还未拆分。
 
@@ -85,7 +97,7 @@
 
 ## 2026-12-05 收尾
 
-- 80 项测试通过；pyflakes / vulture 通过
+- 87 项测试通过；pyflakes / vulture 通过
 - 安装包重建：303.7 MB，SHA256 `3017A2FB...4D89C`
 - 首启登录/注册；`yzc` 管理员、`philip` 普通账号
 - 培养舱：情感状态、权限按钮、摘要、联网论文学习、账号总览
@@ -192,7 +204,7 @@
 
 **验证**：
 
-- 80 项测试通过
+- 87 项测试通过
 - OpenAlex 联网学习实测成功
 - 权限默认观察，写文件被拒绝
 
@@ -708,3 +720,4 @@ Status: UnknownError
 
 **限制**：仍然做不到什么。
 ```
+

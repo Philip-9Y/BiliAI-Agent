@@ -264,6 +264,24 @@ Word COM 自动化不会替换正在编辑的文档，只插入当前光标位�
 
 ---
 
+## 可选语音控制（MVP）
+
+语音控制是**可选独立进程**，不默认启动，也不改变现有学习功能：
+
+```powershell
+python -m voice --check
+python -m voice --text-command "打开记事本" --dry-run --confirm --no-tts
+python -m voice --text-command "把音量调到 50%" --dry-run --confirm --no-tts
+python -m voice --tray   # 真实音频需先安装 requirements-voice.txt 和自定义唤醒模型
+```
+
+MVP 命令：打开白名单应用、调音量、截图、输入文本、查状态。  
+敏感命令必须确认；`run_script`/任意 shell 不在白名单；每次操作写 `data/voice/audit.jsonl`。
+
+详见 [语音助手文档](docs/VOICE_ASSISTANT.md) 和 [可行性分析](docs/VOICE_ASSISTANT_FEASIBILITY.md)。
+
+---
+
 ## 数据与隐私
 
 ```text
@@ -291,7 +309,7 @@ Study-AI/
 ## 开发、测试与构建
 
 ```powershell
-# 80 项单元 + 交互流程测试（离屏）
+# 87 项单元 + 交互流程测试（离屏）
 python -m unittest discover -s tests -t . -v
 
 # 静态检查
@@ -339,6 +357,8 @@ ISCC.exe scripts\Study-AI.iss
 - [改进清单](docs/IMPROVEMENTS.md)：每次改动的场景/作用/验证/限制
 - [维护与收尾手册](docs/MAINTENANCE.md)：测试、构建、发布、已知限制
 - [最终框架（代码 + 功能）](docs/FINAL_FRAMEWORK.md)
+- [语音控制 MVP](docs/VOICE_ASSISTANT.md)
+- [语音控制可行性分析](docs/VOICE_ASSISTANT_FEASIBILITY.md)
 - [整体代码框架](docs/CODE_FRAMEWORK.md)
 - [源码阅读指南](docs/READING_GUIDE.md)
 - [系统学习路线](docs/LEARNING_PATH.md)

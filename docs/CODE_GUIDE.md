@@ -499,3 +499,14 @@ powershell -ExecutionPolicy Bypass -File scripts/sign_windows.ps1 -CreateSelfSig
 - 没有多用户/云同步/自动更新。
 
 这些不是“藏起来的问题”，后续优化应优先按 [ALGORITHMS.md](ALGORITHMS.md) 的缺陷表逐项处理。
+
+### 可选语音控制（voice/）
+
+- `voice/nlu.py`：规则意图 + `VOICE_FUNCTIONS` Function Calling schema；只输出五个白名单命令。
+- `voice/executor.py`：`AuditLog`、`SystemAdapter`、`CommandExecutor`；确认、超时、脱敏审计、白名单。
+- `voice/controller.py`：`VoiceController` / `VoiceLoop`（唤醒→VAD→ASR→命令）。
+- `voice/asr.py`：faster-whisper 本地 + OpenAI 兼容云端 ASR 接口。
+- `voice/audio.py`：麦克风、能量/WebRTC VAD、OpenWakeWord/Porcupine。
+- `voice/tts.py` / `voice/desktop.py`：SAPI TTS、托盘、Ctrl+Alt+V。
+- 入口：`python -m voice --help`；文本验收不依赖麦克风/网络。
+

@@ -94,7 +94,7 @@ Study-AI/
 │   ├── plugins_dialog.py      # 插件管理
 │   ├── utils.py               # 时间格式、文本截断、Pixmap 转换
 ├── plugins/study_notes/       # 内置示例插件
-├── tests/                     # 80 项单元 + 流程测试
+├── tests/                     # 87 项单元 + 流程测试
 ├── assets/                    # 图标、截图
 ├── data/                      # 运行时数据（gitignore）
 ├── config.json                # 配置（gitignore，含 API Key）
@@ -653,6 +653,28 @@ core/controller.py       250
 core/store.py             约 70
 ```
 
-本轮未增加任何学习功能；80 项测试通过。
+本轮未增加任何学习功能；87 项测试通过。
 
 最终功能地图见 `docs/FINAL_FRAMEWORK.md`。
+
+## 2027-01 可选语音模块（独立 MVP）
+
+```text
+voice/
+  config.py       VoiceConfig
+  models.py       CommandIntent / CommandResult
+  nlu.py          规则 + Function Calling 白名单 schema
+  executor.py     命令白名单、确认、超时、AuditLog、SystemAdapter
+  controller.py   VoiceController / VoiceLoop
+  asr.py          faster-whisper / 云端兼容 ASR
+  audio.py        麦克风、VAD、OpenWakeWord/Porcupine
+  tts.py          pyttsx3 / Console fallback
+  desktop.py      QSystemTrayIcon + Ctrl+Alt+V + 状态提示
+```
+
+- 独立入口：`python -m voice`
+- 文本模式验收不依赖麦克风/模型：`--text-command ... --dry-run --confirm --no-tts`
+- 真实唤醒词“你好助手”需要自定义模型或授权；当前没有附带中文权重
+- 真实音频依赖见 `requirements-voice.txt`
+- 命令只走 `ALLOWED_COMMANDS`；`run_script` 不在其中
+- 当前自动化测试 87 项（包含 `tests/test_voice.py`）

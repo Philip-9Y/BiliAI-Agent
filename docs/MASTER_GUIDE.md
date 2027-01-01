@@ -823,3 +823,8 @@ app.py
 - 改进清单：`docs/IMPROVEMENTS.md`
 
 > 代码逐模块说明见 [CODE_GUIDE.md](CODE_GUIDE.md)。
+
+## 可选语音模块（2027-01）
+
+`voice/` 是独立可选进程：`nlu.py` / `executor.py` / `controller.py` / `asr.py` / `audio.py` / `tts.py` / `desktop.py`。
+先读 `docs/VOICE_ASSISTANT_FEASIBILITY.md` 与 `docs/VOICE_ASSISTANT.md`；文本命令验收先于真实音频验收。

@@ -175,7 +175,7 @@ ui/
 | 插件 | 内置/用户插件、进程沙箱、启停/安装 |
 | 桌面 | 白瓷桌宠、托盘、全局热键、黑白主题 |
 | 数据 | SQLite WAL、截图文件、备份边界 |
-| 开发 | 80 项测试、pyflakes、vulture、打包/签名 |
+| 开发 | 87 项测试、pyflakes、vulture、打包/签名 |
 
 ## 7. 明确不做/已剥离
 
@@ -223,4 +223,17 @@ ui/
 - 本地数据库未加密
 - 完整 Windows UI Automation 未接入
 - 网页学习只读摘要，来源可信度未做
-- 安装包已重建（2026-12-27）；开发自签名，Windows SmartScreen 仍可能提示
+- 学习版安装包已重建（2026-12-27）；开发自签名，Windows SmartScreen 仍可能提示；语音 MVP 是源码可选模块，未打进安装包。
+
+## 10. 可选语音控制（独立 MVP）
+
+`voice/` 是可选独立进程，不默认启动：
+
+```text
+麦克风/文本 → 唤醒/VAD → ASR → 规则/Function Calling
+→ 白名单 CommandExecutor → Windows 固定 handler → TTS + 审计
+```
+
+- 入口：`python -m voice`
+- 当前仅文本命令/白名单/确认/审计已有自动化测试；真实唤醒/ASR 音频链路需安装可选依赖、自定义唤醒模型和真实设备复测。
+- 详见 `docs/VOICE_ASSISTANT.md`。

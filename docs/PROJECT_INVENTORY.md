@@ -379,3 +379,20 @@ python -c "import sqlite3; c=sqlite3.connect('data/bili_ask.db'); print({t:c.exe
 保留：账号、个人主页、学习对话、工具、笔记、记忆、Word、OpenAlex 通用主题学习。
 
 - `FINAL_FRAMEWORK.md`：最终代码层级与功能框架总图。
+
+## 17. voice/：可选语音控制 MVP
+
+| 文件 | 作用 |
+| --- | --- |
+| `voice/nlu.py` | 规则意图解析 + Function Calling schema |
+| `voice/executor.py` | 白名单、确认、超时、审计、系统适配器 |
+| `voice/controller.py` | 文本命令流程 + Wake/VAD/Loop 骨架 |
+| `voice/asr.py` | faster-whisper 本地 ASR + 云端兼容接口 |
+| `voice/audio.py` | 麦克风、VAD、OpenWakeWord/Porcupine |
+| `voice/tts.py` | pyttsx3 TTS + fallback |
+| `voice/desktop.py` | 托盘与快捷键 |
+| `voice/__main__.py` | `python -m voice` CLI |
+| `requirements-voice.txt` | 可选音频/ASR/GUI 依赖 |
+| `docs/VOICE_ASSISTANT.md` | 使用与验收文档 |
+| `docs/VOICE_ASSISTANT_FEASIBILITY.md` | 可行性分析 |
+

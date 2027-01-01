@@ -1,0 +1,14 @@
+# 可选语音依赖；请先在新虚拟环境验证 Python 3.13 的 wheel 可用性。
+# 不安装这些依赖时，`python -m voice --text-command ... --dry-run --confirm` 仍然可以验收。
+sounddevice>=0.5.0
+numpy>=1.26
+openwakeword>=0.6.0
+pvporcupine>=3.0.2
+# WebRTC VAD 可选；缺 wheel 时有能量阈值 fallback
+webrtcvad-wheels>=2.0.11; python_version < "3.13"
+faster-whisper>=1.0.0
+pyttsx3>=2.90
+pyautogui>=0.9.54
+pyperclip>=1.8.2
+pycaw>=20240210
+keyboard>=0.13.5
