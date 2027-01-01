@@ -94,7 +94,7 @@ Study-AI/
 │   ├── plugins_dialog.py      # 插件管理
 │   ├── utils.py               # 时间格式、文本截断、Pixmap 转换
 ├── plugins/study_notes/       # 内置示例插件
-├── tests/                     # 87 项单元 + 流程测试
+├── tests/                     # 88 项单元 + 流程测试
 ├── assets/                    # 图标、截图
 ├── data/                      # 运行时数据（gitignore）
 ├── config.json                # 配置（gitignore，含 API Key）
@@ -653,7 +653,7 @@ core/controller.py       250
 core/store.py             约 70
 ```
 
-本轮未增加任何学习功能；87 项测试通过。
+本轮未增加任何学习功能；88 项测试通过。
 
 最终功能地图见 `docs/FINAL_FRAMEWORK.md`。
 
@@ -677,4 +677,11 @@ voice/
 - 真实唤醒词“你好助手”需要自定义模型或授权；当前没有附带中文权重
 - 真实音频依赖见 `requirements-voice.txt`
 - 命令只走 `ALLOWED_COMMANDS`；`run_script` 不在其中
-- 当前自动化测试 87 项（包含 `tests/test_voice.py`）
+- `voice/service.py` + `ui/voice_pane.py`：主窗口「语音」侧边栏，支持启动/停止/手动听/TTS/设备/阈值/ASR/TTS 设置与审计
+- 当前自动化测试 88 项（包含 `tests/test_voice.py`）
+
+## 语音侧边栏
+
+`ui/voice_pane.py` 通过 `VoiceService` 管理线程和配置：
+`VoiceConfig.load(user_dir/voice)` 持久化唤醒引擎/阈值/VAD/ASR/TTS，开始唤醒后保存 `enabled=true`，应用启动时 `autostart()`。缺少依赖/模型时状态显示 error，不假装启动。
+

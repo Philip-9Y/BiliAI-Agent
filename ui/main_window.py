@@ -33,6 +33,9 @@ from ui.notes_pane import NotesPane
 from ui.profile_pane import ProfilePane
 from ui.shell_widgets import _TitleBar
 from ui.theme import make_icon
+from ui.voice_pane import VoicePane
+from voice.config import VoiceConfig
+from voice.service import VoiceService
 
 
 class MainWindow(ChatPageMixin, QWidget):
@@ -56,10 +59,14 @@ class MainWindow(ChatPageMixin, QWidget):
         store: Store,
         config: Config,
         parent=None,
+        voice_service: VoiceService | None = None,
     ) -> None:
         super().__init__(parent)
         self.data = WorkspaceData(store)
         self.config = config
+        self.voice_service = voice_service or VoiceService(
+            VoiceConfig.load(store.data_dir / "voice")
+        )
         self._active_sid = ""
         self._running_sid = ""
         self._live_bubble: dict | None = None
@@ -139,6 +146,7 @@ class MainWindow(ChatPageMixin, QWidget):
             (1, "笔记", "notes"),
             (2, "记忆", "memory"),
             (3, "我的", "profile"),
+            (4, "语音", "voice"),
         ]
         for index, label, icon_name in pages:
             button = QToolButton()
@@ -155,6 +163,7 @@ class MainWindow(ChatPageMixin, QWidget):
                     "笔记": "笔记库",
                     "记忆": "长期记忆",
                     "我的": "个人主页",
+                    "语音": "语音控制",
                 }[label]
             )
             button.toggled.connect(
@@ -282,6 +291,8 @@ class MainWindow(ChatPageMixin, QWidget):
         self.profile_pane.switch_requested.connect(self.switch_account_requested.emit)
         self.profile_pane.create_requested.connect(self.create_account_requested.emit)
         self.stack.addWidget(self.profile_pane)
+        self.voice_pane = VoicePane(self.voice_service)
+        self.stack.addWidget(self.voice_pane)
         return self.stack
 
 
@@ -381,6 +392,8 @@ class MainWindow(ChatPageMixin, QWidget):
         self._sync_nav(index)
         if index == 3 and hasattr(self, "profile_pane"):
             self.profile_pane.refresh()
+        if index == 4 and hasattr(self, "voice_pane"):
+            self.voice_pane.refresh()
 
     def show_notes(self, select: str | None = None) -> None:
         self._switch_page(1)
@@ -393,6 +406,10 @@ class MainWindow(ChatPageMixin, QWidget):
     def show_profile(self) -> None:
         self._switch_page(3)
         self.profile_pane.refresh()
+
+    def show_voice(self) -> None:
+        self._switch_page(4)
+        self.voice_pane.refresh()
 
     def show_chat(self) -> None:
         self._switch_page(0)

@@ -266,13 +266,18 @@ Word COM 自动化不会替换正在编辑的文档，只插入当前光标位�
 
 ## 可选语音控制（MVP）
 
+![语音控制侧边栏](assets/screenshot_voice.png)
+
+左侧「语音」页可以启动/停止唤醒、手动听一次、测试 TTS、调阈值、刷新麦克风设备、看审计。
+
 语音控制是**可选独立进程**，不默认启动，也不改变现有学习功能：
 
 ```powershell
 python -m voice --check
 python -m voice --text-command "打开记事本" --dry-run --confirm --no-tts
 python -m voice --text-command "把音量调到 50%" --dry-run --confirm --no-tts
-python -m voice --tray   # 真实音频需先安装 requirements-voice.txt 和自定义唤醒模型
+python -m voice --tray   # 真实唤醒需先安装 requirements-voice.txt 和自定义“你好助手”模型
+python -m voice --manual --local-asr-model tiny --dry-run --confirm --no-tts
 ```
 
 MVP 命令：打开白名单应用、调音量、截图、输入文本、查状态。  
@@ -310,7 +315,7 @@ Study-AI/
 ## 开发、测试与构建
 
 ```powershell
-# 87 项单元 + 交互流程测试（离屏）
+# 88 项单元 + 交互流程测试（离屏）
 python -m unittest discover -s tests -t . -v
 
 # 静态检查

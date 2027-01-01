@@ -40,6 +40,11 @@ def nav_icon(name: str, color: str = "#6f6f69", size: int = 40) -> QIcon:
         painter.drawLine(QPointF(17, 15), QPointF(13, 22))
         painter.drawLine(QPointF(23, 15), QPointF(27, 22))
         painter.drawLine(QPointF(15, 26), QPointF(25, 26))
+    elif name == "voice":
+        painter.drawRoundedRect(QRectF(16, 5, 8, 18), 4, 4)
+        painter.drawArc(QRectF(10, 13, 20, 20), 180 * 16, 180 * 16)
+        painter.drawLine(QPointF(20, 33), QPointF(20, 37))
+        painter.drawLine(QPointF(14, 37), QPointF(26, 37))
     elif name == "plugins":
         path = QPainterPath()
         path.addRoundedRect(QRectF(12, 13, 16, 16), 4, 4)

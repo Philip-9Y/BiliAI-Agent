@@ -391,6 +391,9 @@ python -c "import sqlite3; c=sqlite3.connect('data/bili_ask.db'); print({t:c.exe
 | `voice/audio.py` | 麦克风、VAD、OpenWakeWord/Porcupine |
 | `voice/tts.py` | pyttsx3 TTS + fallback |
 | `voice/desktop.py` | 托盘与快捷键 |
+| `voice/service.py` | 主窗口语音服务（线程、配置、TTS、审计） |
+| `ui/voice_pane.py` | 主窗口「语音」侧边栏页面 |
+| `assets/screenshot_voice.png` | 语音侧边栏截图 |
 | `voice/__main__.py` | `python -m voice` CLI |
 | `requirements-voice.txt` | 可选音频/ASR/GUI 依赖 |
 | `docs/VOICE_ASSISTANT.md` | 使用与验收文档 |

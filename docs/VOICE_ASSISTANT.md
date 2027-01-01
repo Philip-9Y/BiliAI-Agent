@@ -4,6 +4,24 @@
 > 可行性分析见 [VOICE_ASSISTANT_FEASIBILITY.md](VOICE_ASSISTANT_FEASIBILITY.md)。  
 > 本模块是**可选独立进程**，不默认启动，不修改现有学习对话、笔记、记忆功能。
 
+## 语音控制侧边栏
+
+主窗口左侧新增「语音」导航页，负责：
+
+- 开始唤醒 / 停止
+- 手动听一次（不依赖自定义唤醒词）
+- 测试语音反馈（TTS）
+- 选择输入设备、刷新设备
+- 设置唤醒引擎、唤醒词、模型路径、阈值、VAD 静音阈值
+- 设置 ASR 来源、本地模型、云端 ASR 地址
+- 设置 TTS 开关/语速
+- 查看最近审计
+- 保存设置（写入当前账号 `data/users/<id>/voice/config.json`）
+
+![语音控制侧边栏](assets/screenshot_voice.png)
+
+唤醒配置会持久化；勾选启用后，应用启动会读取 `config.enabled` 并尝试自动启动。缺少音频依赖/唤醒模型时页面明确显示错误，不会假启动。
+
 ## 1. 先看结论（大白话）
 
 | 问题 | 大白话 | 技术关键词 | 结论 |
@@ -125,15 +143,47 @@ python -m voice --text-command "查状态" --data-dir "$env:TEMP\voice_tts_test"
 已通过 Windows SAPI COM（pywin32）调用语音合成；若 SAPI COM 不可用，自动回退到 PowerShell System.Speech，再失败才回退控制台。  
 `--check` 中 `win32com` 为 OK 表示 TTS 主路径可用；`pyttsx3` 只是备选依赖。
 
-当前环境依赖状态：
+当前环境依赖状态（2027-01-01）：
 
 ```text
 sounddevice / numpy：已安装
-win32com SAPI TTS：可用
-openwakeword / Porcupine / faster-whisper / webrtcvad / pycaw / pyautogui：尚未安装或未验证
+win32com SAPI TTS：可用（主路径）
+faster-whisper 1.2.1 / ctranslate2 / av / onnxruntime：已安装；CPU 直读 numpy 音频已验证
+openwakeword / Porcupine：尚未安装，且没有“你好助手”自定义模型
+webrtcvad：未安装，使用能量阈值 VAD fallback
+pycaw / pyautogui / pyperclip / keyboard：未安装，音量/输入文本/托盘的键盘快捷键仍待装
 ```
 
-因此“你好助手”真实唤醒和真实语音识别尚未实测；文本命令执行、真实打开 B 站（浏览器回退）、TTS 已验证。
+### 真实 ASR 验证
+
+用 Windows SAPI 生成“查状态”的 WAV，再由 `FasterWhisperASR('tiny')` 在 CPU 上识别：
+
+```text
+RAW: '查状态。'
+INTENT: query_status
+```
+
+用同一段音频模拟 `VoiceLoop`（VAD → ASR → 规则解析 → 执行器 → 审计）：
+
+```text
+STATE listening
+STATE recognizing
+TEXT '查状态。'
+STATE executing
+STATE wake
+RESULT True [dry-run] query_status {}
+AUDIT ['command_start', 'command_success']
+```
+
+首次下载 tiny 模型时如果 Hugging Face 被墙，可先设置：
+
+```powershell
+$env:HF_ENDPOINT = "https://hf-mirror.com"
+python -m voice --manual --local-asr-model tiny --dry-run --confirm --no-tts
+```
+
+注意：`small` 是默认模型，尚未下载；`tiny` 已用于验证。CPU 默认设备可避免 CUDA/cublas 缺失的问题。  
+真实麦克风来说话、真实“你好助手”唤醒仍未实测；现在文本命令、TTS、真实打开 B 站（浏览器回退）、模拟音频 ASR 已验证。
 
 ## 5. 架构图
 

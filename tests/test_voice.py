@@ -26,6 +26,16 @@ class _Speaker:
 
 
 class VoiceNluTest(unittest.TestCase):
+    def test_config_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            config = VoiceConfig(data_dir=Path(temp))
+            config.wake_model_path = "D:/models/nihao.onnx"
+            config.tts_enabled = False
+            config.save()
+            loaded = VoiceConfig.load(Path(temp))
+            self.assertEqual(loaded.wake_model_path, config.wake_model_path)
+            self.assertFalse(loaded.tts_enabled)
+
     def test_mvp_commands_are_parsed(self) -> None:
         parser = RuleIntentParser()
         self.assertEqual(parser.parse("打开记事本").name, "open_app")

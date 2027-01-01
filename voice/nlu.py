@@ -54,10 +54,27 @@ VOICE_FUNCTIONS: list[dict[str, Any]] = [
 
 ALLOWED_COMMANDS = frozenset(item["name"] for item in VOICE_FUNCTIONS)
 
+_TRADITIONAL_MAP = {
+    "狀態": "状态", "開啟": "开启", "啟動": "启动", "運行": "运行", "截圖": "截图",
+    "截屏": "截屏", "音量": "音量", "聲音": "声音", "輸入": "输入", "文字": "文字",
+    "計算器": "计算器", "資源管理器": "资源管理器", "畫圖": "画图",
+    "文件管理器": "文件管理器", "嗶哩嗶哩": "哔哩哔哩", "嗶哩": "哔哩",
+    "電腦": "电脑", "系統": "系统", "檢查": "检查", "觀看": "观看",
+    "必哩必哩": "哔哩哔哩", "必哩": "哔哩",
+}
+
+
+def normalize_transcript(text: str) -> str:
+    """Whisper small/tiny 可能输出繁体或常见同音字；做最小命令归一化。"""
+    value = text or ""
+    for old, new in _TRADITIONAL_MAP.items():
+        value = value.replace(old, new)
+    return value
+
 
 class RuleIntentParser:
     def parse(self, text: str) -> CommandIntent | None:
-        raw = (text or "").strip()
+        raw = normalize_transcript((text or "").strip())
         if not raw:
             return None
         normalized = raw.strip(" \t\r\n。.!！?？")
@@ -94,7 +111,7 @@ class RuleIntentParser:
             level = max(0, min(100, int(volume.group(1))))
             return CommandIntent("volume_set", {"level": level}, confidence=0.95)
 
-        if re.search(r"(查状态|检查状态|系统状态|电脑状态|查看状态|现在状态|内存使用|CPU占用|cpu占用)", normalized, re.I):
+        if re.search(r"(查状态|检查状态|系统状态|电脑状态|查看状态|现在状态|内存使用|CPU占用|cpu占用|状态)", normalized, re.I):
             return CommandIntent("query_status", confidence=0.92)
 
         # 任意 shell/脚本/命令执行不得落入 open_app

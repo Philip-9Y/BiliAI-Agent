@@ -19,6 +19,8 @@ from core.tools import build_default_registry
 from core.workspace import Workspace
 from ui.controller_ui import ControllerUI
 from ui.main_window import MainWindow
+from voice.config import VoiceConfig
+from voice.service import VoiceService
 
 
 @dataclass
@@ -28,6 +30,7 @@ class AppRuntime:
     watcher: ContextWatcher
     bridge: BrowserBridge
     plugin_manager: PluginManager
+    voice_service: VoiceService
     agent: ConversationAgent
     main_window: MainWindow
     controller: Controller
@@ -52,13 +55,14 @@ def create_runtime(
     plugin_manager.load_all()
 
     memory = MemoryManager(store, config)
+    voice_service = VoiceService(VoiceConfig.load(user_dir / "voice"))
     agent = ConversationAgent(
         store,
         config,
         registry,
         memory=memory,
     )
-    main_window = MainWindow(store, config)
+    main_window = MainWindow(store, config, voice_service=voice_service)
     main_window.set_account(user, profile_count)
     controller = Controller(
         store,
@@ -75,6 +79,7 @@ def create_runtime(
         watcher=watcher,
         bridge=bridge,
         plugin_manager=plugin_manager,
+        voice_service=voice_service,
         agent=agent,
         main_window=main_window,
         controller=controller,

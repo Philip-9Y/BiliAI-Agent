@@ -435,6 +435,7 @@ def main() -> int:
     main_window.show_and_raise()
     QTimer.singleShot(120, lambda: apply_dark_title_bar(main_window))
     LOGGER.info("启动完成")
+    runtime.voice_service.autostart()
     if not config.api_key:
         QTimer.singleShot(600, controller.open_settings)
 

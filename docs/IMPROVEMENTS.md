@@ -18,7 +18,7 @@
 - `core/controller.py` 拆为 CaptureFlow / MemoryFlow / 文字·Agent·设置
 - `main_window.py` 拆分为 main_window / chat_page / shell_widgets（Phase 4）
 - 新增 `docs/FINAL_FRAMEWORK.md` 最终代码与功能框架
-- 87 项测试通过
+- 88 项测试通过
 
 
 
@@ -28,7 +28,7 @@
 - 主窗口 1186 → 约 429 行；聊天逻辑 740 行独立
 - “去学习一下……”等学习主题请求强制走云端工具路由，确保 `learn_online_topic` 能被调用
 - 新增 `tests/test_web_learning.py`（mock OpenAlex，不访问真实网络）
-- 87 项测试通过
+- 88 项测试通过
 
 
 
@@ -55,7 +55,7 @@
 - `ConversationAgent`：保留兼容门面与运行循环
 - `tests/test_agent_components.py` 新增组件测试
 
-**验证**：87 项测试通过；prompt builder / tool executor 可脱离对话循环测试；conversation.py 从约 593 行降到约 336 行。
+**验证**：88 项测试通过；prompt builder / tool executor 可脱离对话循环测试；conversation.py 从约 593 行降到约 336 行。
 
 
 
@@ -72,7 +72,7 @@
 - `bootstrap/application.py` 显式装配 `ControllerUI`
 - 测试可传假 UI，不弹真实窗口
 
-**验证**：87 项测试通过；core 无 ui 顶层导入。
+**验证**：88 项测试通过；core 无 ui 顶层导入。
 
 
 
@@ -89,7 +89,7 @@
 - 工具、Word、Telemetry、PluginManager 改为接收当前账号目录
 - 新加 `tests/test_workspace.py` 验证账号目录和插件隔离
 
-**验证**：87 项测试通过；临时管理员账号 runtime 启动烟测通过。
+**验证**：88 项测试通过；临时管理员账号 runtime 启动烟测通过。
 
 **限制**：Phase 1 只解决依赖注入/启动装配；UI 仍未完全从 Store 解耦，Agent 还未拆分。
 
@@ -97,7 +97,7 @@
 
 ## 2026-12-05 收尾
 
-- 87 项测试通过；pyflakes / vulture 通过
+- 88 项测试通过；pyflakes / vulture 通过
 - 安装包重建：303.7 MB，SHA256 `3017A2FB...4D89C`
 - 首启登录/注册；`yzc` 管理员、`philip` 普通账号
 - 培养舱：情感状态、权限按钮、摘要、联网论文学习、账号总览
@@ -204,7 +204,7 @@
 
 **验证**：
 
-- 87 项测试通过
+- 88 项测试通过
 - OpenAlex 联网学习实测成功
 - 权限默认观察，写文件被拒绝
 

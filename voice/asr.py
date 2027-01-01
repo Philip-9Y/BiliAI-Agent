@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import os
 import wave
 from typing import Protocol
 
@@ -14,21 +15,29 @@ class ASRProvider(Protocol):
 
 
 class FasterWhisperASR:
-    def __init__(self, model_size: str = "small", device: str = "auto", compute_type: str = "int8") -> None:
+    def __init__(self, model_size: str = "small", device: str = "cpu", compute_type: str = "int8") -> None:
         self.model_size = model_size
         self.device = device
         self.compute_type = compute_type
         self._model = None
 
     def transcribe(self, audio, sample_rate: int = 16000) -> str:
+        # Anaconda 与 ctranslate2 可能各带一份 OpenMP；本地实测需要此兼容开关。
+        os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+        import numpy as np
         from faster_whisper import WhisperModel
 
         if self._model is None:
             self._model = WhisperModel(
                 self.model_size, device=self.device, compute_type=self.compute_type
             )
+        samples = np.asarray(audio, dtype=np.float32).reshape(-1)
         segments, _info = self._model.transcribe(
-            audio, language="zh", beam_size=3, vad_filter=True
+            samples,
+            language="zh",
+            beam_size=3,
+            vad_filter=True,
+            initial_prompt="学习助手语音命令：查状态，打开记事本，打开哔哩哔哩，截图，把音量调到五十，输入文本，你好。",
         )
         return "".join(segment.text for segment in segments).strip()
 

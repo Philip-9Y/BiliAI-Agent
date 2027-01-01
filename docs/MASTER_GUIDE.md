@@ -828,3 +828,5 @@ app.py
 
 `voice/` 是独立可选进程：`nlu.py` / `executor.py` / `controller.py` / `asr.py` / `audio.py` / `tts.py` / `desktop.py`。
 先读 `docs/VOICE_ASSISTANT_FEASIBILITY.md` 与 `docs/VOICE_ASSISTANT.md`；文本命令验收先于真实音频验收。
+
+语音侧边栏：`ui/voice_pane.py` + `voice/service.py`；配置在账号 `voice/config.json`。
