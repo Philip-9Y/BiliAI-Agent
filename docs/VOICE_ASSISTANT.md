@@ -68,6 +68,13 @@ pip install -r requirements-voice.txt
 
 # 启动托盘；没有唤醒模型会明确报错
 python -m voice --tray
+
+# 没自定义唤醒词时的实测：直接录一次话，不需要唤醒模型
+python -m voice --manual --dry-run --confirm --no-tts --data-dir data/voice
+# 录一次并执行（真实操作；敏感命令会在终端询问）
+python -m voice --manual --confirm --no-tts --data-dir data/voice
+# 也可以一次只听一条并退出
+python -m voice --listen-once --manual --dry-run --confirm --no-tts
 ```
 
 真实语音链路：

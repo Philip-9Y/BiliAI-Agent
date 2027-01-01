@@ -13,6 +13,7 @@ import importlib.util
 import json
 import logging
 import sys
+import threading
 from dataclasses import asdict
 from pathlib import Path
 
@@ -67,16 +68,16 @@ def _confirm_prompt(intent) -> bool:
     return answer in {"y", "yes", "是"}
 
 
-def _build_audio_loop(config: VoiceConfig, controller: VoiceController, on_state=None):
+def _build_audio_loop(config: VoiceConfig, controller: VoiceController, on_state=None, manual: bool = False):
     from voice.asr import build_asr
     from voice.audio import SoundDeviceMicrophone, build_vad, build_wake_detector
     from voice.controller import VoiceLoop
 
     source = SoundDeviceMicrophone()
-    wake = build_wake_detector(config)
+    detector = None if manual else build_wake_detector(config)
     vad = build_vad(config)
     asr = build_asr(config)
-    return VoiceLoop(source, wake, vad, asr, controller, config, on_state=on_state)
+    return VoiceLoop(source, detector, vad, asr, controller, config, on_state=on_state)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -88,7 +89,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="不产生真实系统操作")
     parser.add_argument("--no-tts", action="store_true", help="关闭 TTS 输出")
     parser.add_argument("--data-dir", default="", help="语音配置/日志/截图目录")
-    parser.add_argument("--tray", action="store_true", help="启动托盘常驻（需要音频与唤醒依赖）")
+    parser.add_argument("--tray", action="store_true", help="启动托盘常驻（需要音频依赖）")
+    parser.add_argument("--listen-once", action="store_true", help="录一次话并转写/执行（需要音频依赖）")
+    parser.add_argument("--manual", action="store_true", help="不等待唤醒词，直接开始一次录音")
+    parser.add_argument("--wake-model", default="", help="OpenWakeWord 自定义模型路径")
+    parser.add_argument("--wake-engine", choices=["openwakeword", "porcupine"], default="openwakeword")
+    parser.add_argument("--wake-threshold", type=float, default=0.55)
+    parser.add_argument("--porcupine-key", default="")
+    parser.add_argument("--porcupine-keyword", default="")
+    parser.add_argument("--asr-provider", choices=["local", "cloud", "hybrid"], default="local")
+    parser.add_argument("--local-asr-model", default="small")
+    parser.add_argument("--cloud-asr-url", default="")
+    parser.add_argument("--cloud-asr-key", default="")
     parser.add_argument("--list-commands", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -103,13 +115,44 @@ def main(argv: list[str] | None = None) -> int:
     if args.data_dir:
         config.data_dir = Path(args.data_dir)
     config.dry_run = bool(args.dry_run)
+    config.wake_model_path = args.wake_model
+    config.wake_engine = args.wake_engine
+    config.wake_threshold = args.wake_threshold
+    config.porcupine_access_key = args.porcupine_key
+    config.porcupine_keyword_path = args.porcupine_keyword
+    config.asr_provider = args.asr_provider
+    config.local_asr_model = args.local_asr_model
+    config.cloud_asr_url = args.cloud_asr_url
+    config.cloud_asr_key = args.cloud_asr_key
     config.ensure_dirs()
 
     confirm = (lambda _intent: True) if args.confirm else _confirm_prompt
-    if not args.text_command and not args.tray:
+    if not args.text_command and not args.tray and not args.listen_once and not args.manual:
         parser.print_help()
         return 2
     controller = make_controller(config, confirm=confirm, tts=not args.no_tts)
+
+    if args.listen_once or args.manual:
+        try:
+            stop_event = threading.Event()
+            loop = _build_audio_loop(
+                config,
+                controller,
+                on_state=lambda state: print(f"[语音状态] {state}", flush=True),
+                manual=args.manual,
+            )
+            result = loop.run_once(stop_event)
+            if result is None:
+                print("没有检测到有效语音")
+                return 1
+            if args.json:
+                print(json.dumps(asdict(result), ensure_ascii=False))
+            else:
+                print(("成功：" if result.ok else "失败：") + result.message)
+            return 0 if result.ok else 1
+        except Exception as exc:  # noqa: BLE001
+            print(f"音频测试失败：{exc}", file=sys.stderr)
+            return 2
 
     if args.text_command:
         result = controller.handle_text(args.text_command, confirmed=True if args.confirm else None)
@@ -127,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
                 config,
                 controller,
                 audio_loop_factory=lambda on_state=None: _build_audio_loop(
-                    config, controller, on_state=on_state
+                    config, controller, on_state=on_state, manual=args.manual
                 ),
             )
             return tray.run()

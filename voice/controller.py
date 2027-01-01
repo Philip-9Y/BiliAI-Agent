@@ -110,10 +110,14 @@ class VoiceLoop:
         return np.concatenate(frames)
 
     def run_once(self, stop_event: threading.Event) -> CommandResult | None:
-        self.on_state("wake")
-        if self.wait_for_wake(stop_event) is None:
-            return None
-        self.on_state("listening")
+        if self.wake is None:
+            # 手动模式：没有唤醒词模型时，直接进入一次 VAD 录音
+            self.on_state("listening")
+        else:
+            self.on_state("wake")
+            if self.wait_for_wake(stop_event) is None:
+                return None
+            self.on_state("listening")
         audio = self.collect_utterance(stop_event)
         if audio is None:
             self.on_state("wake")
